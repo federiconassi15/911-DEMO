@@ -1,9 +1,5 @@
 import {PI,TAU,sin,cos,smooth,clamp,mix} from './geometry.mjs'
-import {lapLength} from './dynamics.mjs'
-// A looping illustrated route. Differential offsets keep the eye tangent to the moving centreline.
-const tau=TAU/lapLength
-const waves=[[17,49],[11,28],[3,86]]
-export function bend(x){return waves.reduce((a,[r,k])=>a-r*(tau*k)**2*sin(x*tau*k+.31*k),0)}
+import {ribbon,sector,bank} from './course.mjs'
 export function route(canvas,trees){
  const c=canvas.getContext('2d',{alpha:false})
  let w,h,eye,n,r,u,fl,xc,yc
@@ -33,18 +29,19 @@ export function route(canvas,trees){
   for(let i=0;i<11;i++){let x=i*w*.125-((skyOffset%(w*.125))+w*.125)%(w*.125)-.11*w
    c.drawImage(trees,(i%4)*384,0,384,384,x,horizon-h*.183,w*.23,h*.253)}
   const base=Math.floor(d/4)*4
-  const degrees=waves.map(([a,k])=>[a,k*tau,d*tau*k+.31*k])
+  const shape=ribbon(d,base,reverse)
   let last
   for(let j=49;j>=-10;j--){
-   let pos=base+reverse*j*4,f=pos-d,z=-ui.lateral,y=1.96*(sin(pos/61)-sin(d/61)-f/61*cos(d/61))
-   for(let [a,q,p] of degrees)z+=a*(sin(p+f*q)-sin(p)-f*q*cos(p))
+   let pos=base+reverse*j*4,f=pos-d,[xx,z,y,banking,yaw]=shape[j];z-=ui.lateral
    const idx=Math.round(pos/4),rng=Math.abs(sin(idx*490.283))
-   let p=(a,b)=>point(-f,y+a,z+b)
+   let p=(a,b)=>point(xx+sin(yaw)*b,y+a+(banking-bank(d))*(-clamp(b,-5,5)),z+cos(yaw)*b)
    if(last){
     const surf=(a,b,c0,d0,col)=>quad(p(a,b),last(a,b),last(c0,d0),p(c0,d0),col)
     surf(-.019,-16,-.019,16,idx%2?'#657434':'#627131')
     let value=(76+5*rng+9*cos(idx*.73)-14*(rng>.84))|0
     surf(0,-5,0,5,'rgb('+value+','+(value+3)+','+(value+9)+')')
+    if(banking>.08)surf(.002,-2.1,.003,4.51,idx%2?'#aea79a':'#b9b3a5')
+    if(rng>.794)quad(p(.008,4.64),last(.008,4.6),last(.008,-.81),p(.008,-4.6),'#0924332c')
     for(let s of [-1,1]){
      surf(.002,s*4.68,.002,s*4.78,'#f9f8de')
      surf(.01,s*4.82,.095,s*5.45,idx%2?'#c3302d':'#eadfca')
@@ -53,14 +50,14 @@ export function route(canvas,trees){
      let a=p(0,s*7.92),b=p(3.2,s*7.92)
      if(a&&b){c.strokeStyle='#344349';c.lineWidth=clamp(a[2]*.075,.7,9);c.beginPath();c.moveTo(a[0],a[1]);c.lineTo(b[0],b[1]);c.stroke()}
      let q=p(-.35,s*(15+3*rng))
-     if(q){let h0=q[2]*(12+rng*12),w0=h0*.78
+     if(q&&q[2]<fl*.38){let h0=q[2]*(12+rng*12),w0=h0*.78
       c.drawImage(trees,Math.abs(idx+s)%4*384,0,384,384,q[0]-w0*.5,q[1]-h0,w0,h0)}
     }
-    if(!((idx+8)%178)){
+    if(!((idx-27)%512)){
      let r=p(6.7,8),l=p(6.7,-8),bot=p(4.9,8)
      if(r&&l&&bot&&l[0]>r[0]){
       c.fillStyle='#13243c';c.fillRect(r[0],r[1],l[0]-r[0],bot[1]-r[1]);c.fillStyle='#fff'
-      c.font='700 '+(r[2]*1.18)+'px Inter, sans-serif';c.textAlign='center';c.fillText('N Ü R B U R G R I N G',(r[0]+l[0])/2,r[1]+1.36*r[2])
+      c.font='700 '+(r[2]*1.18)+'px Inter, sans-serif';c.textAlign='center';c.fillText(idx===27?'N Ü R B U R G R I N G':sector(pos).toUpperCase(),(r[0]+l[0])/2,r[1]+1.36*r[2])
      }
     }
    }

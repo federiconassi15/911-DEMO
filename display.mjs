@@ -36,7 +36,7 @@ export function display(canvas,mesh,img){
  g.texImage2D(g.TEXTURE_2D,0,g.RGBA,g.RGBA,g.UNSIGNED_BYTE,img)
  g.generateMipmap(g.TEXTURE_2D);g.texParameteri(g.TEXTURE_2D,g.TEXTURE_MIN_FILTER,g.LINEAR_MIPMAP_LINEAR)
  const panel=texture(),color=texture(),depth=texture(g.NEAREST),fb=make('Framebuffer')
- g.blendFunc(g.SRC_ALPHA,g.ONE_MINUS_SRC_ALPHA)
+ g.blendFuncSeparate(g.SRC_ALPHA,g.ONE_MINUS_SRC_ALPHA,g.ONE,g.ONE_MINUS_SRC_ALPHA)
  let w=0,h=0,last,visible,quality='Auto',low=false,factor=1
  function resize(){
   let scale=quality==='Auto'?Math.min(devicePixelRatio,1.65)*factor:({Performance:.8,Balanced:1.26,Ultra:2.1})[quality]

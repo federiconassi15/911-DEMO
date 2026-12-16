@@ -142,7 +142,7 @@ function face(g){
   g.patch(34,12,(u,v)=>surf(-1.804+.799*u,.046+v*.56,.009),'carbon')
   g.patch(34,12,(u,v)=>surf(-1.677+.47*u+.097*v,.076+v*(.44-.075*u),.015+.043*(1-u)*sin(PI*v)),'black')
   for(let k of [0,1])stroke(g,u=>surf(-1.678+.473*u+.097*k,.076+k*(.44-.075*u),.02+.025*(1-u)),.009,'carbon')
-  stroke(g,u=>surf(-2.154+1.319*u,.565+.158*u,.003),.003,'iron')
+  stroke(g,u=>surf(-2.154+1.319*u,.541+.176*u,.006),.003,'iron')
   g.patch(18,4,(u,v)=>surf(-1.333+.498*u,.66+.033*v,.011+u*.038*v),'carbon')
  }
  g.part('nose','Bonnet badge','','body')
@@ -183,7 +183,7 @@ function tail(g){
  foil(1.813,1.244,.241,.021,.037)
  g.part('wing','DRS upper element','Changes incidence above the fixed main plane.','body',{wing:true})
  foil(2.043,1.281,.181,.013,.092)
- g.decal(1,null,null,null,(u,v)=>[2.043+.181*(.86-.70*v)+.02548*(2*u-1)**2,1.281+.077*(.86-.70*v)+.026*sqrt((.86-.70*v)*(.14+.70*v))+.0015,1.436*(u-.5)],40,6)
+ g.decal(1,null,null,null,(u,v)=>[2.043+.181*(.86-.70*v)+.02548*(2*u-1)**2,1.281+.077*(.86-.70*v)+.026*sqrt((.86-.70*v)*(.14+.70*v))+.0015,1.409*(u-.5)],40,6)
 }
 export function body(g){
  g.part('skin','911 GT3 RS','992.1 • 2023','body')
@@ -217,6 +217,7 @@ export function body(g){
   g.hose([[-.592,.828,.759*s],[-.531,.875,.87*s],[-.541,.928,.912*s]],.021,'carbon')
   g.shell([[-.656,.94,.978,.032,s*.917],[-.604,.911,1.013,.089,s*.925],[-.515,.915,1.012,.094,s*.921],[-.471,.927,1.003,.075,s*.923]],'carbon',.7,30)
   g.box([-.47,.963,.923*s],[.012,.069,.154],'steel',.006)
+  g.patch(54,4,(u,v)=>{let x=mix(-.789,.688,u);return [x,st(x)[3]-.053+v*.061,s*mix(belt(x,st(x)[3]-.053),.754,v)]},'white')
   g.part('blades'+s,'Aero blades','Wheelhouse discharge is separated from the body.','body')
   for(let [a,b,h,z] of [[-.919,-.718,.682,.918],[.53,.772,.649,.929],[1.565,1.884,.639,.946]]){
    g.patch(16,18,(u,v)=>[mix(a,b,u)+.072*v*v,.107+v*(h-.107),s*(z-.084*u-.029*v)],'dark')
@@ -227,5 +228,5 @@ export function body(g){
  glasshouse(g);face(g);tail(g)
  axles.forEach(([x,r,z,w,b],ax)=>{for(let s of both)wheel(g,x,r,z,w,b,s,ax)})
  g.part('shadow','Contact patch','','shade')
- for(let [x,z,w,d] of [[0,0,3.8,1.89],[0,0,3.17,1.275],[0,0,2.66,1.1],...axles.flatMap(([x,r,z])=>both.flatMap(s=>[[x,z*s,.72,.388],[x,z*s,.322,.24]]))])g.patch(1,1,(u,v)=>[x+(u-.5)*w*2,.002,z+(v-.5)*d*2],'shadow')
+ for(let [x,z,w,d] of [[0,0,3.45,1.698],[0,0,2.941,1.245],[0,0,2.66,1.1],...axles.flatMap(([x,r,z])=>both.flatMap(s=>[[x,z*s,.72,.388],[x,z*s,.322,.24]]))])g.patch(1,1,(u,v)=>[x+(u-.5)*w*2,.002,z+(v-.5)*d*2],'shadow')
 }

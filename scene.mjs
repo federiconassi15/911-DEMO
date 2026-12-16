@@ -1,10 +1,20 @@
+import {count,packed} from './visibility.mjs'
 import {boxer,motorPose,traces} from './boxer.mjs'
 import {Mesh,T,I,M,spline,RZ,RX,RY,pivot,mm,clamp,sin,cos} from './geometry.mjs'
 import {cockpit,hub,tilt,ignition} from './cockpit.mjs'
 import {body} from './body.mjs'
-export function build(){
+export function build(baked=true){
  let g=new Mesh()
  body(g)
+ if(baked&&g.vertices.length===count*13){
+  const occ=atob(packed),v=g.vertices
+  for(let i=0,k=0;i<count;i++,k+=13){
+   let f=(occ.charCodeAt(i>>1)>>(4*(i&1))&15)/15
+   if([4,5,6,7].includes(v[k+10]))continue
+   const factor=.506+.494*f**.71
+   for(let j=6;j<9;j++)v[k+j]*=factor
+  }
+ }
  cockpit(g)
  boxer(g);traces(g)
  return g.finish()
@@ -24,12 +34,13 @@ export function transforms(mesh,s={}){
   }
   if(s.motor)continue
   if(s.race&&p.group==='cab')continue
+  if(s.inside&&!s.travel&&s.cpu&&['wing','uprights','quarter-1','quarter1','nose'].includes(p.id)&&s.view!=='cage'&&s.forward)continue
   if(s.inside&&!s.travel&&['wheels','brake','shade'].includes(p.group))continue
   if(s.inside&&!s.travel&&/^(facade|signal|lights|blades|headlamp|flow|tail|shadow)/.test(p.id))continue
   const e=s.e||s
   let matrix=I,alpha=1,hot=0
   if(p.dial){
-   let count=({mode:e.mode,tc:e.tc,pasm:e.damp?.[0],ptv:e.ptv?.[0]})[p.act]||0
+   let count=({mode:e.mode,tc:e.tc+e.esc,pasm:e.damp?.reduce((a,b)=>a+b,0),ptv:e.ptv?.reduce((a,b)=>a+b,0)})[p.act]||0
    matrix=M(pivot(hub,RZ(tilt)),pivot([hub[0]+p.dial[0],hub[1]+p.dial[1],hub[2]+p.dial[2]],RX(-count*.31)),pivot(hub,RZ(-tilt)))
   }
   if(p.wheelInput)matrix=mm(pivot(hub,M(RZ(tilt),RX(e.steer||0),RZ(-tilt))),matrix)
@@ -41,7 +52,7 @@ export function transforms(mesh,s={}){
   if(p.act&&p.act===s.pressed)matrix=mm(T(p.act==='up'||p.act==='down'?.014:-.004,0,0),matrix)
   if(p.act&&p.act===s.hover)hot=1
   if(p.act==='lift'&&e.lift||p.act==='exhaust'&&e.exhaust||p.act==='drs'&&e.drs||p.act==='hazard'&&e.hazard)hot=1
-  if(p.lamp==='lights'&&s.e&&!e.lights&&!e.run)continue
+  if(p.lamp==='lights'&&s.e&&!e.lights&&!e.run)alpha=.72
   if(p.lamp&&p.lamp!=='lights'&&s.e&&(!e.hazard&&e.ind!==p.lamp||e.time%1>.5))continue
   if(p.door)matrix=pivot([-.79,.48,.785*p.door],RY(-p.door*(p.door>0?e.left||0:e.right||0)))
   if(p.wing)matrix=pivot([2.07,1.282,0],RZ(-.465*(s.drs??e.flap??0)))

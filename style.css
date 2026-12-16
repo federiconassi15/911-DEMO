@@ -33,7 +33,7 @@ nav .selected:after{content:'';position:absolute;bottom:-1px;left:0;right:0;heig
 .over{color:var(--blue);display:flex;gap:11px;align-items:center}.heading .over{justify-content:center;letter-spacing:.32em}
 .over i,#drag i{width:26px;height:1px;background:currentColor;display:inline-block}
 h1,h2,p{margin:0}
-h1{font-size:min(10.3vw,15.2vh);letter-spacing:-.092em;line-height:1.06;font-weight:700;margin:1.1vh .09em 0 0;transform:scaleX(1.05);color:#112038}
+h1{font-size:min(10.3vw,15.2vh);letter-spacing:-.078em;line-height:1.06;font-weight:700;margin:1.1vh .09em 0 0;transform:scaleX(1.05);color:#112038}
 em{display:inline-block;transform:skewX(-13deg);font-style:normal;color:var(--blue);letter-spacing:-.085em}
 .slogan{top:auto;bottom:15.6%;color:#495e79;letter-spacing:.23em;font-size:10px}
 .footer{bottom:max(2.4vh,env(safe-area-inset-bottom));border-top:1px solid var(--line);padding-top:2.55vh;min-height:10.1vh}
@@ -85,7 +85,7 @@ body[data-mode="3"] .tools button,.ghost,#seat{background:#09162bbb;border:1px s
 #cabfoot .drive .pressed,.pressed{box-shadow:0 0 0 3px #8bbaff;background:#0444d5;color:white}
 #instruct,#status,#hover{letter-spacing:.01em;text-transform:none;font-weight:400;border-radius:26px;font-size:13px;line-height:1.45;color:white;padding:10px 19px;z-index:6;background:#0b1c34ec;box-shadow:0 8px 26px #0001}
 #instruct,#status{bottom:88px;max-width:88vw;white-space:normal;width:max-content}
-#instruct{background:#07121cb8;bottom:82px}
+#instruct{background:#07121cb8;bottom:auto;top:calc(var(--head) + 60px)}
 #status:empty,#instruct:empty{display:none}
 #hover{position:fixed;pointer-events:none;padding:6px 11px;font-size:11px}
 #markers button{position:fixed;transform:translate(-50%,-50%);background:var(--blue);border:2px solid white;color:white;width:16px;height:16px;border-radius:50%;box-shadow:0 2px 6px #0005,0 0 0 6px #6cbeff55;z-index:2}
@@ -192,3 +192,11 @@ nav button{font-size:11px;padding:0}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 
+
+@media(max-width:760px),(max-aspect-ratio:4/5){#instruct{top:auto;bottom:128px}}
+@media(max-height:530px) and (orientation:landscape){#instruct{left:auto;right:13px;top:53px;bottom:auto;transform:none;max-width:29vw}}
+body[data-mode="3"] #status{top:calc(var(--head) + 60px);bottom:auto}
+body[data-mode="3"] #instruct:has(+ #markers:not(:empty)){visibility:hidden}
+body:has(#status:not(:empty)) #instruct{visibility:hidden}
+#mute{display:block}#audio[aria-pressed=true] #mute{display:none}
+@media(min-width:761px) and (max-width:850px) and (orientation:portrait){#motorfoot .slider{margin:0}}

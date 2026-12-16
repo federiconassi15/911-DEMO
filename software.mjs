@@ -6,7 +6,7 @@ export function software(canvas,model,img){
  atlas.width=img.width;atlas.height=img.height
  const ink=atlas.getContext('2d');ink.drawImage(img,0,0)
  const bitmap=ink.getImageData(0,0,img.width,img.height).data
- let screens,w,h,pixels,ids,zbuf,stamp=0,limit=990,groups=[],eye=[0,0,1],quality="Auto"
+ let screens,w,h,pixels,ids,zbuf,stamp=0,limit=1160,groups=[],eye=[0,0,1],quality="Auto"
  const {vertices:v,indices:f}=model,n=v.length/13
  const pts=new Float32Array(n*6),seen=new Int32Array(n)
  function project(i,m,a,hot,x,y,W,H){
@@ -27,6 +27,8 @@ export function software(canvas,model,img){
   let l=met?.54+.46*t+.33*strip:.728+.124*up+.196*t
   let p=met?.137*strip*strip+.081*rim:.094*strip*strip*(1-rough)+.104*rim*(1-rough)
   if(v[k+10]===2){l=.63+.78*t+.18*up;p=.035*rim+.029*strip}
+  if(v[k+10]===7){l=.69;p=.025+.18*Math.max(0,up)+.17*strip+.26*rim}
+  if(v[k+10]===3)p+=.019*Math.max(0,ref)
   if(v[k+10]===6){l=1;p=0}
   const r=hot?.42:0
   pts[j+3]=255*((1-r)*(v[k+6]*l+p)+.08*r)
@@ -71,10 +73,16 @@ export function software(canvas,model,img){
    }
   }
  }
- function batch(cam0,arr,x,y,W,H){
+ let saved,cacheKey
+ function dynamic(p){return p.wheelInput||p.act||p.id==='dials'||p.pulse}
+ function batch(cam0,arr,x,y,W,H,pass=-1){
   stamp++;eye=cam0.n
   for(let q=0;q<arr.length;q++){
-   const {p,matrix:a,hot,alpha}=arr[q],m=mm(cam0.vp,a)
+   const {p,matrix:a,hot,alpha}=arr[q]
+   if(pass!==-1&&+!!dynamic(p)!==pass)continue
+   const m=mm(cam0.vp,a)
+   let r=p.size*.89
+   if(m[3]*p.center[0]+m[7]*p.center[1]+m[11]*p.center[2]+m[15]<-r)continue
    for(let l=p.start;l<p.start+p.count;l+=3){
     let i=f[l],j=f[l+1],k=f[l+2]
     project(i,m,a,hot,x,y,W,H);project(j,m,a,hot,x,y,W,H);project(k,m,a,hot,x,y,W,H)
@@ -84,13 +92,26 @@ export function software(canvas,model,img){
  }
  return {
   cpu:true,quality(q){quality=q;limit=({Auto:1160,Performance:660,Balanced:1060,Ultra:1780})[q]},
-  adapt(rate){if(quality==='Auto'&&rate<12)limit=792},
+  adapt(rate){if(quality==='Auto'&&rate<12)limit=904},
   render(cam,state){
    if(!screens||state.update)screens=state.panel.getContext("2d").getImageData(0,0,1536,1024).data
-   let crisp=state.still&&quality!=="Performance",sc=Math.min(crisp?2:1.45,(crisp?2050:limit)/Math.max(innerWidth,innerHeight)),W=Math.round(innerWidth*sc),H=Math.round(innerHeight*sc)
+   let crisp=state.still&&quality!=="Performance",max=state.travel?728:state.aero?Math.max(limit,1450):state.inside&&!state.e.speed?Math.max(limit,1320):limit,sc=Math.min(crisp?2:1.45,(crisp?1930:max)/Math.max(innerWidth,innerHeight)),W=Math.round(innerWidth*sc),H=Math.round(innerHeight*sc)
    if(W!==w||H!==h){canvas.width=w=W;canvas.height=h=H;pixels=ctx.createImageData(w,h);ids=new Uint16Array(w*h);zbuf=new Float32Array(w*h)}
-   new Uint32Array(pixels.data.buffer).fill(state.inside?0:0xfffffbf7);ids.fill(0);zbuf.fill(0)
-   groups=transforms(model,state);batch(cam,groups,0,0,w,h)
+   groups=transforms(model,state)
+   const e=state.e,allowed=(state.inside||state.aero)&&!state.travel
+   const key=allowed?[w,h,...cam.vp,Math.round(e.left*990),Math.round(e.right*990),e.lift,groups.length,state.drs?.toFixed(3)].join('/'):''
+   if(allowed&&key===cacheKey&&saved){
+    pixels.data.set(saved.bytes);ids.set(saved.ids);zbuf.set(saved.z)
+   }else{
+    new Uint32Array(pixels.data.buffer).fill(state.inside?0:0xfffffbf7);ids.fill(0);zbuf.fill(0)
+    batch(cam,groups,0,0,w,h,allowed?0:-1)
+    if(allowed){
+     if(!saved||saved.z.length!==zbuf.length)saved={bytes:pixels.data.slice(),ids:ids.slice(),z:zbuf.slice()}
+     else{saved.bytes.set(pixels.data);saved.ids.set(ids);saved.z.set(zbuf)}
+    }else saved=null
+    cacheKey=key
+   }
+   if(allowed)batch(cam,groups,0,0,w,h,1)
    ctx.putImageData(pixels,0,0);return groups
   },
   pick(x,y){return groups[ids[Math.floor(y*h/innerHeight)*w+Math.floor(x*w/innerWidth)]-1]?.p},

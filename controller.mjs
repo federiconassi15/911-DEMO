@@ -1,6 +1,6 @@
 import {clamp,sin,cos,smooth,PI,TAU,mix,add,mul,sub,screen} from './geometry.mjs'
 import {step,dt,change} from './dynamics.mjs'
-import {bend} from './road.mjs'
+import {bend} from './course.mjs'
 import {rows,setupText,modeNames} from './instruments.mjs'
 import {pcm} from './cockpit.mjs'
 export function controller(e,u,audio,note){
@@ -64,7 +64,7 @@ export function controller(e,u,audio,note){
    case 'pasm':case 'ptv':case 'tc':{
     if(e.mode!==2)return note('Select Track with the red drive mode dial')
     let j={pasm:0,ptv:4,tc:6}[k],count=j?2:4
-    if(u.setup>=j&&u.setup<j+count){if(sign<0)tune(-1);else u.setup=j+(u.setup+1-j)%count}
+    if(u.setup!=null&&u.setup>=j&&u.setup<j+count){if(sign<0)tune(-1);else u.setup=j+(u.setup+1-j)%count}
     else u.setup=j
     u.page=1;note(rows[u.setup]+'  ·  '+setupText(e,u.setup)+'  ·  Use + / −')
     break}
@@ -80,12 +80,12 @@ export function controller(e,u,audio,note){
  }
  function advance(){
   let was=e.gear,blink=e.time%1<.5
-  const road=bend(e.distance+12),speed=e.speed/3.6
+  const road=bend(e.distance+8),speed=e.speed/3.6
   const grip=e.mode===2?e.damp.reduce((a,b)=>a+b)/4:0
   const sensitivity=1+.022*(e.mode===2?e.ptv[e.throttle>.17?0:1]:0)
   e.steer+=dt*(8+grip*.31)*(clamp(-road*28+u.steer*.61,-.94,.94)*sensitivity-e.steer)
   u.lateral=clamp(u.lateral+dt*(u.steer*speed*.105-.85*u.lateral),-2.95,2.95)
-  let safe=Math.sqrt((11.3+grip*.14)/Math.max(.0001,Math.abs(bend(e.distance+speed*.49))))*3.6
+  let safe=Math.sqrt((11.3+grip*.14)/Math.max(.0001,Math.abs(bend(e.distance+speed*.68)),Math.abs(bend(e.distance+speed*1.35))*.87))*3.6
   let assist=u.guide&&e.gear&&!e.manual?clamp((e.speed-safe)/26)*.51:0
   step(e,u.gas,Math.max(u.brake,assist))
   if(e.speed>50)e.lift=false

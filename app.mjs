@@ -6,6 +6,7 @@ import {audioRig} from './sound.mjs'
 import {software} from './software.mjs'
 import {instruments,modeNames} from './instruments.mjs'
 import {keyNames} from './cockpit.mjs'
+import {sector} from './course.mjs'
 import {route} from './road.mjs'
 import {controller} from './controller.mjs'
 const $=id=>document.getElementById(id),all=s=>[...document.querySelectorAll(s)]
@@ -14,8 +15,8 @@ const show=(id,on)=>{$(id).hidden=!on},press=(id,on)=>$(id).setAttribute('aria-p
 const view=$('view'),reduce=matchMedia('(prefers-reduced-motion: reduce)'),sound=audioRig()
 const e=engine(),panel=document.createElement('canvas'),s={e,panel,motor:false,cut:true,angle:0,explode:0,hide:new Set(),time:0},ui={page:0,setup:null,track:false,dirty:true,update:true,gas:0,brake:0,steer:0,lateral:0,muted:false,guide:true,soundUI:()=>press('audio',sound.enabled)}
 let mode=0,scene,model,vis=[],cam,lastTime=0,acc=0,timer,zoom=1,heading=0,tilt=0,goTime=0,transition,seatStart,seatTime=0
-let viewFrom,lastPose,pose,seat='driver',quiet=reduce.matches,turn=!quiet,spread=0,open=0,stream=true,lastDraw=0,lastGauge=0,lastUI=0,freeze=false
-let lastWheel=-500,roll=0,gap=0,ready=false,focus=null,drag=null,spin=false,hints=false,markerList=[],over=null
+let viewFrom,lastPose,seat='driver',quiet=reduce.matches,turn=!quiet,spread=0,open=0,stream=true,lastDraw=0,lastGauge=0,lastUI=0,freeze=false
+let lastWheel=-500,roll=0,gap=0,ready=false,focus=null,drag=null,hints=false,markerList=[],over=null
 const controls=new Map(),paint=instruments(panel,e,ui)
 const portrait=()=>innerWidth<=760&&innerHeight>530||innerWidth/innerHeight<=.8
 const frame=()=>new Promise(requestAnimationFrame)
@@ -36,10 +37,10 @@ function frames(eye,az,el,lens,d=.54){
  return {at:sub(eye,mul([sin(az)*cos(el),sin(el),cos(az)*cos(el)],d)),az,el,lens,span:d/lens,shift:[0,0]}
 }
 const places={
- driver:[[.194,1.008,.366],1.571,.25,.838],
+ driver:[[.191,.964,.366],1.571,.292,.831],
  wheel:[[.075,.901,.366],1.571,.415,.862],
  ignition:[[-.104,.855,.558],1.786,.48,1.36],
- gauges:[[-.242,.845,.366],1.571,.367,.855],
+ gauges:[[-.242,.845,.366],1.571,.367,.719],
  pcm:[[-.06,.799,.004],1.555,.25,1.78],
  pedals:[[.064,.515,.347],1.56,.248,1.29],
  gear:[[.084,.869,.075],1.792,.819,1.026],
@@ -49,7 +50,7 @@ const places={
 function fromSeat(which,az=0,el=0,z=1){
  let [eye,a,b,l]=places[which],ratio=innerWidth/innerHeight
  if(portrait())l=Math.min(l,ratio*({driver:1.04,wheel:.794,pcm:1.19,gauges:.47,ignition:1.53,gear:1.2,pedals:1.35}[which]||.72))
- let shake=which==='driver'&&!quiet?e.speed*.000021:0
+ let shake=which==='driver'&&!quiet&&!scene.cpu?e.speed*.000021:0
  return frames(add(eye,[0,shake*sin(e.time*26),0]),a+az,clamp(b+el+shake*.45*sin(e.time*31),-1.48,1.48),l*z)
 }
 function look(k){
@@ -59,7 +60,7 @@ function look(k){
 function exterior(k){
  const a=innerWidth/innerHeight,m=portrait(),short=innerHeight<=530
  const stage=(at,az,el,height,width,lens,dx,dy)=>({at,az,el,span:Math.max(height,width/a)*zoom,lens,shift:[dx,dy]})
- let def=stage([-.04,.66,0],-.683+heading,clamp(.188+tilt,-.025,1.39),short?3.56:3.47,m?5.23:6.19,2.52,0,m?.012:-.073)
+ let def=stage([-.04,.66,0],-.683+heading,clamp(.188+tilt,-.025,1.39),short?3.865:3.54,m?5.23:6.19,2.52,0,m?.024:short?-.034:-.064)
  if(focus&&k===0)def=stage(...focus.slice(0,1),focus[1]+heading,clamp(focus[2]+tilt,-.05,1.3),focus[3],focus[4],2.41,0,-.065)
  if(k===1)def=stage([.209,.722,0],.624+heading,clamp(.202+tilt,-.05,1.33),3.12,m?6.79:9.19,2.62,m?0:.257,m?-.056:0)
  if(k===2)def=stage([1.51,.445,0],-.689+heading,clamp(.658+tilt,-1.34,1.495),1.094+.366*s.explode,m?1.435+.502*s.explode:2.17+.864*s.explode,2.63,m?0:.286,m?-.116:.016)
@@ -90,7 +91,7 @@ function go(k){
  if(!ready||transition)return
  k=clamp(k,0,3)
  if(k===mode){reset();if(k===3)look('driver');return}
- if(mode===3&&e.speed>.1){e.speed=0;e.gear=0;e.cut=0;e.drs=0}
+ if(mode===3&&(e.gear||e.speed>0)){e.speed=0;e.gear=0;e.cut=0;e.drs=0;e.manual=false}
  stopHold();reset();let a=mode
  seat='driver';$('seat').value=seat;seatStart=null;setHints(false);text('status','');s.hover=null
  goTime=performance.now();viewFrom=lastPose||exterior(a);transition={from:a,to:k,duration:quiet?1:k===3||a===3?2270:1020}
@@ -106,7 +107,7 @@ function position(t){
   if(a===3||b===3){
    let into=b===3,v=into?k:1-k
    if(motor)wipe=1-smooth(v,.01,.208)
-   e.door[0]=+(v<.747)
+   e.door[0]=+(v<.79);e.left=smooth(v,.035,.275)*(1-smooth(v,.759,.97))
    if(quiet)e.left=0
    let f=into&&!motor?viewFrom:exterior(into?0:b===2?0:b)
    ret=cabinFlight(f,v)
@@ -150,6 +151,7 @@ function setHints(on){
  for(let p of model.parts.filter(o=>o.act&&o.group==='cab')){
   let b=document.createElement('button');b.title=keyNames[p.act];b.setAttribute('aria-label',b.title)
   b.onpointerdown=v=>{if(p.act==='pcm')look('pcm');else hold(p.act,b);v.preventDefault()}
+  b.onclick=v=>{if(!v.detail){if(p.act==='pcm')look('pcm');else{hold(p.act,b);setTimeout(stopHold,330)}}}
   b.onpointerenter=v=>tooltip(b.title,v);b.onpointerleave=()=>show('hover',false)
   $('markers').append(b);markerList.push([b,p])
  }
@@ -175,7 +177,7 @@ function zoomBy(v){zoom=clamp(zoom*v,mode===3?.65:.48,mode===3?2.45:1.75);dirt()
 function pick(v){
  let p=scene.pick(v.clientX,v.clientY)
  if(mode!==3||p?.act)return p
- let d=v.pointerType==='touch'?28:13
+ let d=v.pointerType==='touch'?22:10
  for(let {p:q,matrix} of vis)if(q.act){
   let point=pt(matrix,q.center)
   if(sub(cam.eye,point).reduce((a,x,i)=>a+x*cam.n[i],0)<.032)continue
@@ -228,7 +230,19 @@ view.onpointermove=v=>{
  let [a,b]=[...controls.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1])
  if(gap>0&&d>0)zoomBy(mode===3?d/gap:gap/d);gap=d;return
  }
- if(!drag||ui.gas||ui.brake||e.horn)return
+ if(!drag||['gas','brake','horn'].includes(drag.p?.act))return
+ if(mode===3&&drag.p?.id==='rim'&&e.gear){ui.steer=clamp((drag.x-v.clientX)/82,-1,1);drag.move=true;return}
+ if(mode===3&&drag.p?.dial&&Math.abs(v.clientX-drag.x)>16){
+   let sign=Math.sign(v.clientX-drag.x)
+   if(drag.p.act==='mode')hold('mode',null,sign)
+   else{
+    let key=drag.p.act,j={pasm:0,ptv:4,tc:6}[key]
+    if(e.mode!==2)control.act(key)
+    else{if(ui.setup==null||ui.setup<j||ui.setup>=j+(j===0?4:2))ui.setup=j;ui.page=1;control.tune(sign);sound.click(760);ui.update=true}
+   }
+   drag.move=true;drag.x=v.clientX;dirt();return
+ }
+ if(mode===3&&drag.p?.dial&&drag.move)return
  let dx=v.clientX-drag.x,dy=v.clientY-drag.y
  if(Math.hypot(dx,dy)>6)drag.move=true
  if(drag.move){
@@ -243,7 +257,11 @@ view.onpointerup=v=>{
 }
 view.onpointerleave=()=>{show('hover',false);s.hover=null;dirt()}
 view.onpointercancel=()=>{controls.clear();drag=null;stopHold()}
-window.addEventListener('pointerup',stopHold)
+window.addEventListener('pointerup',v=>{
+ if(v.target===view&&$('rev').classList.contains('pressed')){ui.steer=0;e.horn=false;return}
+ if(v.target===view&&s.pressed!=='gas'&&s.pressed!=='brake'&&s.pressed!=='horn'){ui.steer=0;dirt();return}
+ stopHold()
+})
 window.addEventListener('pointercancel',stopHold)
 window.addEventListener('blur',()=>{stopHold();controls.clear();drag=null})
 window.addEventListener('resize',()=>{dirt();ui.update=true})
@@ -309,7 +327,7 @@ const keys={w:'gas',arrowup:'gas',s:'brake',arrowdown:'brake',q:'down',e:'up',i:
 window.addEventListener('keydown',v=>{
  if($('modal').open||$('cinema').open||v.metaKey||v.ctrlKey||v.altKey||!ready||v.repeat||transition)return
  let k=v.key.toLowerCase()
- if(v.target.matches('select,input')||v.target.matches('button')&&(k===' '||k==='enter'))return
+ if(v.target.matches('input')||v.target.matches('select')&&/^(arrow| |enter)/.test(k)||v.target.matches('button')&&(k===' '||k==='enter'))return
  if('1234'.includes(k)&&k.length===1)return go(+k-1)
  if(k==='escape')return mode?go(0):reset()
  if(k==='r')return mode===3?look('driver'):reset()
@@ -340,14 +358,14 @@ function info(t){
  $('crank').value=Math.round(s.angle/rad)
  text('key',e.run?'Switch off':'Turn ignition')
  text('pdk',e.gear?(e.manual?'M':'D')+' · '+e.gear:'PDK · N')
- press('key',e.run);press('hint',hints)
+ press('key',e.run);press('motorKey',e.run);text('motorKey',e.run?'Switch off':'Ignition');press('hint',hints)
  press('cut',s.cut)
  if(mode===3){
   let msg=''
   if(hints)msg='Tap a blue point to operate the control'
   else if(!e.run&&seat==='driver')msg='Turn the ignition to the left of the wheel'
   else if(e.run&&!e.gear&&seat==='driver')msg='Select PDK · N for Drive, then hold Accelerate'
-  else if(e.gear&&seat==='driver')msg=modeNames[e.mode]+'    /    '+Math.round(e.speed)+' km/h    /    '+Math.round(e.rpm)+' rpm'
+  else if(e.gear&&seat==='driver')msg=sector(e.distance)+'    /    '+Math.round(e.speed)+' km/h    /    '+Math.round(e.rpm)+' rpm'
   else if(seat==='pcm'&&!e.run)msg='Turn the ignition to use PCM'
   else if(seat==='wheel')msg='Red dial · Drive mode      Blue · Chassis      Yellow · ESC / TC'
   text('instruct',msg)
@@ -357,27 +375,29 @@ let count=0,budget=0,lit=-1,high=false
 function tick(t){
  requestAnimationFrame(tick)
  if(!ready||freeze||document.hidden)return
- let delta=clamp((t-lastTime)/1000,0,.24);lastTime=t;acc+=delta
+ let delta=clamp((t-lastTime)/1000,0,.85);lastTime=t;acc+=delta
  while(acc>=dt){control.advance();acc-=dt}
  if(sound.enabled)sound.tick(e)
- let moving=transition||seatStart||e.speed>0||ui.gas||e.left!==Math.round(e.left*1000)/1000&&Math.abs(e.left-e.door[0])>.001||Math.abs(e.right-e.door[1])>.001
+ let moving=transition||seatStart||e.speed>0||ui.gas||Math.abs(e.left-e.door[0])>.001||Math.abs(e.right-e.door[1])>.001
  if(mode===2&&turn){s.angle=(s.angle+delta*(e.run?e.rpm/60*TAU/163:1.76))%(4*PI);moving=true}
  if(mode===1&&!quiet&&stream){s.time=e.time;moving=true}
  if(Math.abs(spread-s.explode)>.0005){s.explode=mix(s.explode,spread,quiet?1:1-Math.exp(-delta*6));moving=true}
  let to=mode===1?open:e.flap
  if(Math.abs(s.preview-to)>.0005){s.preview=mix(s.preview,to,quiet?1:1-Math.exp(-delta*9));moving=true}
  if(t-lastUI>78||ui.dirty){lastUI=t;info(t)}
- if(mode===3&&e.run&&t-lastGauge>(scene.cpu?105:32))ui.update=true
+ if(mode===3&&(e.run||e.ticking||e.rpm>5)&&t-lastGauge>(scene.cpu?79:32))ui.update=true
  if(e.hazard||e.ind){let j=Math.floor(e.time*2);if(j!==lit){lit=j;ui.dirty=true}}
  if(!ui.dirty&&!moving&&!ui.update&&!drag){
   if(high||t-lastDraw<185)return
   high=true
  }else high=false
- if(!ui.dirty&&moving&&scene.cpu&&t-lastDraw<40)return
+ if(!ui.dirty&&moving&&scene.cpu&&t-lastDraw<33)return
  cam=position(t)
  if(mode===1)s.drs=s.preview
+ s.cpu=!!scene.cpu;s.view=seat;s.forward=cam.n[0]>.62;s.steer=e.steer
  if(ui.update){paint();lastGauge=t}
- if(s.inside)land(cam,e,ui)
+ if(s.inside){land(cam,e,ui);if(scene.cpu&&e.speed&&!quiet){let bounce=sin(e.time*26)*e.speed/180;view.style.transform='translateY('+bounce+'px)'}}
+ if(!s.inside||!e.speed)view.style.transform=''
  s.still=high;s.update=ui.update
  vis=scene.render(cam,s)
  pins();ui.dirty=ui.update=false
@@ -391,7 +411,12 @@ async function start(){
  land=route($('road'),trees)
  await frame()
  model=build()
- for(let p of model.parts.filter(o=>o.group==='engine'))$('parts').add(new Option(p.title+'  ·  '+p.id,p.id))
+ for(let p of model.parts.filter(o=>o.group==='engine')){
+ let extra=p.id.endsWith('-1')?'right':p.id.endsWith('1')?'left':''
+ if(p.piston)extra=''
+ if(p.rod||p.liner||p.id.startsWith('throw'))extra='Cyl. '+(Number(p.id.match(/\d/)[0])+(p.id.endsWith('-1')?4:1))
+ $('parts').add(new Option(p.title+(extra?'   ·   '+extra:''),p.id))
+}
  try{scene=display(view,model,atlas)}catch(err){console.warn('CPU renderer',err.message);scene=software(view,model,atlas)}
  s.preview=0
  text('device',(scene.cpu?'Software renderer':'WebGL 2')+'  ·  '+(model.indices.length/3).toLocaleString('en-US')+' triangles  ·  240 Hz simulation')

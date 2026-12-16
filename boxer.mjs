@@ -26,7 +26,7 @@ export function boxer(g){
    for(let k of both)g.cylinder([-.21,k*.034,s*.259],[.242,k*.034,s*.259],.015,'steel',18)
    p('feed'+s,'Individual throttles','Each cylinder receives air through its own throttle.',{move:[0,.176,s*.082]})
    g.shell([[-.253,.155,.211,.072,.126*s],[-.179,.136,.245,.097,.126*s],[.138,.147,.242,.088,.126*s],[.229,.156,.223,.058,.126*s]],'carbon',.55,32)
-   g.decal(3,[0,.246,.13*s],[.235,0,0],[0,0,-.044])
+   g.decal(3,[0,.258,.13*s],[.236,0,0],[0,0,-.043])
    for(let j=0;j<3;j++){
     let x=(j-1)*.138
     g.hose([[x,.038,s*.24],[x,.113,s*.238],[x,.16,s*.206],[x,.192,s*.133]],.028,'iron')

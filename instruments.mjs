@@ -1,5 +1,6 @@
 import {PI,TAU,sin,cos,smooth,clamp} from './geometry.mjs'
 import {lapLength} from './dynamics.mjs'
+import {sector} from './course.mjs'
 export const modeNames=['NORMAL','SPORT','TRACK']
 export const rows=['Front compression','Front rebound','Rear compression','Rear rebound','Differential power','Differential coast','Stability','Traction control']
 export const signed=v=>v>0?'+'+v:String(v)
@@ -79,7 +80,7 @@ export function instruments(canvas,e,ui){
    txt('SPORT CHRONO',512,155,32,muted);txt(clock(e.watch),512,272,99)
    txt(e.ticking?'Pause':'Start',256,422,51,blue);txt('Reset',768,422,51,blue)
   }else{
-   txt('NORDSCHLEIFE    /    LAP  '+(e.trip+1),512,153,34,muted);txt(clock(e.lap),512,262,89)
+   txt(sector(e.distance).toUpperCase()+'    /    LAP  '+(e.trip+1),512,153,34,muted);txt(clock(e.lap),512,262,89)
    rect(66,350,894,10,'#344453');rect(66,350,894*((e.distance%lapLength)/lapLength),10,blue)
    txt((e.distance%lapLength/1000).toFixed(3)+'  /  20.832 km',295,430,33);txt('BEST  '+(e.best?clock(e.best):'—'),772,430,32,muted)
   }
