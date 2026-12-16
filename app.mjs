@@ -174,7 +174,7 @@ function tooltip(t,v){
 function zoomBy(v){zoom=clamp(zoom*v,mode===3?.65:.48,mode===3?2.45:1.75);dirt()}
 function pick(v){
  let p=scene.pick(v.clientX,v.clientY)
- if(!p||mode!==3||p.act)return p
+ if(mode!==3||p?.act)return p
  let d=v.pointerType==='touch'?28:13
  for(let {p:q,matrix} of vis)if(q.act){
   let point=pt(matrix,q.center)
