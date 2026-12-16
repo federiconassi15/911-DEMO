@@ -23,13 +23,13 @@ export function step(e,input,brake=0){
  const grip=9.79*(1+(m?.021*e.tc:0))
  const force=g?Math.min(grip,Math.max(0,torque)*ratios[g]*finalDrive*.916/(.352*1530))*(e.cut>.028?.17:e.throttle):0
  const resist=.159+(.000278-.000036*e.flap)*v*v+(g?.58*(1-e.throttle):0)
- e.speed=clamp(e.speed+dt*3.6*(force-resist-e.brake*13.97),0,g?Math.min(296,9000/toRpm(1,g)):296)
+ e.speed=clamp(e.speed+dt*3.6*(force-resist-e.brake*13.97-(e.resistance||0)*v*.068),0,g?Math.min(296,9000/toRpm(1,g)):296)
  if(g&&!e.manual&&e.cut===0){
  if(e.rpm>8790&&g<7)change(e,g+1)
  else if(g>1&&toRpm(e.speed,g)<3540)change(e,g-1)
  }
  let idle=e.run?950+920*Math.exp(-((e.time-e.start-.53)**2)/.088)+sin(31*e.time)*12:0
- let target=g?Math.max(idle+e.throttle*3040,toRpm(e.speed,g)):idle+8230*e.throttle
+ let target=g?Math.max(idle+e.throttle*3040,toRpm(e.speed,g)):idle+8230*e.throttle*(1-.37*(e.resistance||0))
  if(e.time-e.start<.274)target=e.run?360:0
  e.rpm+=(clamp(target,0,9000)-e.rpm)*dt*(g?(e.cut>0?32:22):target>e.rpm?6.7:3.47)
  e.load=e.throttle*(e.cut>.023?.18:1)

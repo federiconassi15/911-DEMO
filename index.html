@@ -1,64 +1,75 @@
 <!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=5, viewport-fit=cover">
-<meta name="theme-color" content="#f6f9ff">
-<title>911 GT3 RS • FED 003</title>
-<meta name="description" content="Explore a white and blue 992 GT3 RS in 3D, open its flat-six and take the driver's seat for a simulated Nordschleife run.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath fill='%230044ee' d='M1 56 23 8h40l-6 13H32l-4 9h20l-5 12H22l-6 14z'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="./style.css?v=617f2c556cb4">
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f8f8f5">
+<meta name="description" content="Take apart a Porsche 911 GT3 RS, inspect its flat-six and try the simulated engine bench. An independent FED. engineering exhibit.">
+<title>FED. 003 — Engineered for the Limit</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cpath fill='%231355d8' d='M4 42 21 6h24L28 42z'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="./style.css?v=dae525d0177b">
 </head>
-<body data-mode="0">
+<body data-mode="home">
+<div id="load"><strong>FED<span>.</span></strong><div><progress id="progress" max="5" value="0"></progress><p id="stage" role="status">Loading the exhibition</p><button id="retry" hidden onclick="location.reload()">Try again</button></div></div>
+<noscript>Enable JavaScript to run this interactive exhibit.</noscript>
 <canvas id="road" aria-hidden="true"></canvas>
-<canvas id="view" aria-label="Interactive Porsche 911 GT3 RS. Drag to look around. Use Guide for controls." tabindex="0"></canvas>
-<div id="wipe"></div>
+<canvas id="view" tabindex="0" aria-label="Interactive 3D model. Drag or use arrow keys to orbit. Press plus and minus to zoom. Use the parts menu to select components."></canvas>
+<div id="labels"></div>
 <header>
-<button id="brand" data-go="0" aria-label="Return to the 911 GT3 RS">
-<svg viewBox="0 0 94 27" aria-hidden="true"><path fill="currentColor" d="M1 25 11 2h25l-2.6 6.1H17l-1.6 3.6h14.3l-2.5 5.7H13L9.7 25zm28 0L39 2h25l-2.55 5.8H44.8L43.4 11h15l-2.1 4.9H41.3L40 19h16.9L54.3 25zm28 0L67 2h16c10.8 0 13 6 8.6 14-3 5.55-7.3 9-15.5 9zm10.8-6.1h8.5c4.2 0 7.3-3.1 8.3-6.4 1-3.1.25-4.45-3.25-4.45h-8.8z" fill-rule="evenodd"/></svg>
-<span>003</span></button>
-<nav id="chapters" aria-label="Explore">
-<button data-go="0" class="selected">Overview</button>
-<button data-go="1">Aero</button>
-<button data-go="2">Flat-six</button>
-<button data-go="3">Cockpit</button>
-</nav>
-<div class="tools">
-<button id="audio" aria-pressed="false" aria-label="Engine sound" title="Engine sound">
-<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M2 10v4m4-8v12m4-15v18m4-14v10m4-12v14m4-9v4"/><path id="mute" d="M2 2l20 20" stroke-width="2.6"/></svg>
-</button>
-<button id="guide" title="Guide and settings" aria-label="Guide and settings">?</button>
-<button id="film"><svg viewBox="0 0 14 16"><path d="M1 1l12 7-12 7z" fill="currentColor"/></svg><span>Watch film</span></button>
-</div>
+ <div class="brand"><button id="home" aria-label="Return to exhibition">FED<span>.</span></button><div class="line"></div><div class="small">AI Experiments <b>/</b> 003</div></div>
+ <div class="right"><button id="back" class="bare" hidden>← &nbsp; Return to car</button>
+ <button id="film" class="bare" aria-label="Watch film"><svg viewBox="0 0 24 24"><path d="M7 4l12 8-12 8z"/></svg><span>Film</span></button>
+ <button id="audio" aria-label="Sound off" aria-pressed="false" class="bare"><svg viewBox="0 0 24 24"><path d="M2 9h4l5-4v14l-5-4H2Z"/><path id="waves" d="m16 9 6 6m0-6-6 6"/></svg><span>Sound off</span></button>
+ <button id="about" class="circle" aria-label="Guide and settings" title="Guide and settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7v1"/></svg></button></div>
 </header>
 <main>
-<section id="home">
-<div class="heading"><div class="over">PORSCHE <i></i> TYPE 992.1</div><h1>911 GT3 <em>RS</em></h1></div>
-<div class="slogan">Engineered for the limit.</div>
-<div class="footer"><div class="stats">
-<div><strong>525 <small>PS</small></strong><label>Peak power</label></div>
-<div><strong>3.2 <small>s</small></strong><label>0 – 100 km/h</label></div>
-<div><strong>296 <small>km/h</small></strong><label>Top speed</label></div>
-</div>
-<div class="actions"><button id="spec" class="light">Technical data</button><button class="primary" data-go="3">Enter cockpit <b>↗</b></button></div></div>
-</section>
-<section id="aero" hidden>
-<div class="chapter"><div class="over">01 &nbsp; / &nbsp; ACTIVE AERODYNAMICS</div><h2>Air in motion.</h2>
-<p id="aeroText">Two swan-neck supports hold the wing from above, leaving the underside clear. The upper element changes angle to trade downforce for speed.</p>
-<div class="datum"><strong id="pressure">409</strong> kg <span id="pressureAt">at 200 km/h</span></div></div>
-<div class="footer"><div class="switches"><button id="wing">DRS preview</button><button id="air" aria-pressed="true">Air paths</button><button id="force">285 km/h</button></div>
-<button data-go="2" class="primary">Explore flat-six <b>→</b></button></div>
-</section>
-<section id="motor" hidden>
-<div class="chapter"><div class="over">02 &nbsp; / &nbsp; POWERTRAIN</div><h2>Flat-six.</h2>
-<p id="engineText">Six opposed pistons. Each travels 81.5 mm from top to bottom. Turn the crank through a four-stroke cycle.</p>
-<select aria-label="Inspect engine component" id="parts"><option value="">All components</option></select>
-<div class="switches" id="parttools" hidden><button id="solo">Isolate</button><button id="hide">Hide</button><button id="restore">Reset</button></div></div>
-<div class="footer" id="motorfoot"><div>
-<div class="switches"><button id="cut" aria-pressed="true">Cutaway</button><button id="explode">Explode</button><button id="turn">Pause</button></div>
-<label class="slider"><span id="crankLabel">Crank</span><input id="crank" type="range" min="0" max="720" value="0" aria-label="Crank angle in degrees"></label>
-</div><div class="bench"><div id="reading">0 rpm</div><button id="motorKey" data-act="start">Ignition</button><button data-act="gas" class="primary">Hold to rev</button></div></div>
-</section>
+ <section id="intro">
+  <div class="eyebrow"><i></i> Engineered for the limit</div>
+  <h1>911 GT3 RS</h1>
+  <p>2023 &nbsp; / &nbsp; 992.1 &nbsp; / &nbsp; 4.0-litre flat-six</p>
+ </section>
+ <div id="actions"><button id="explore" class="primary">Explore the engine <span>↗</span></button><button id="inspect">Inspect the car</button></div>
+ <div id="caption"><div class="small">Exhibition &nbsp; / &nbsp; 01</div><span>Drag to orbit &nbsp; · &nbsp; Scroll or pinch to zoom</span></div>
+ <section id="workspace" hidden>
+  <div id="nameplate"><div class="eyebrow"><i></i><span id="subtitle">2023 &nbsp;/&nbsp; Power unit</span></div><h2 id="title">4.0-litre flat-six</h2></div>
+  <div id="partsbar"><select id="parts" aria-label="Inspect a component"></select><button id="tags" title="Label key assemblies" aria-pressed="false">Labels</button><button id="show" hidden>Show all</button></div>
+  <div id="angles" hidden>
+   <select id="angleView" aria-label="Car camera"><option value="default">Camera</option><option value="profile">Side profile</option><option value="front">Front view</option><option value="cockpit">Enter cockpit</option><option value="rear">Rear wing</option><option value="overhead">Overhead</option><option value="brake">Front brake</option><option value="motor">Engine bay</option><option value="air">Air paths</option></select>
+   <button id="bodywork" aria-pressed="false">Lift bodywork</button>
+   <button id="enter">Enter cockpit</button>
+  </div>
+  <div id="aero" hidden><div class="eyebrow"><i></i> Active aerodynamics</div><h3><span id="pressure">409</span> kg</h3><p id="pressureAt">at 200 km/h</p><p id="aeroText">The upper wing changes its angle to reduce drag. The lines trace airflow over the roof.</p><div class="row"><button id="wing">DRS</button><button id="air" aria-pressed="true">Air paths</button><button id="force">285 km/h</button></div></div>
+  <div id="focusbar" hidden><button data-solo="rotor">Rotating assembly</button><button data-solo="valves">Valve train</button></div>
+  <div id="detail" hidden><button id="close" class="circle" aria-label="Close part information">×</button><div class="eyebrow" id="partgroup"></div><h3 id="partname"></h3><p id="info"></p><div class="row"><button id="isolate">Isolate</button><button id="hide">Hide</button></div></div>
+  <nav id="modes" aria-label="Engine views">
+   <button data-mode="engine">Inspect</button><button data-mode="explode">Explode</button><button data-mode="cut">Cutaway</button><button data-mode="bench">Test bench</button><button data-mode="drive">Drivetrain</button>
+  </nav>
+  <div id="apart" class="control" hidden><label for="distance">Separation</label><input type="range" min="0" max="100" value="80" id="distance"><output id="percentage">80%</output></div>
+  <div id="cycle" class="control" hidden><button id="turn">Pause</button><label for="angle">Cyl. 1</label><input aria-label="Crank angle in degrees" id="angle" type="range" min="0" max="720" step="1" value="0"><output id="phase">Power</output></div>
+  <div id="exterior" hidden><button id="extract" class="primary">Explore the engine <span>↗</span></button></div>
+  <section id="bench" hidden>
+   <div id="meter">
+    <div class="dial"><svg viewBox="0 0 240 193" aria-hidden="true"><g id="ticks"></g><path id="arc" d="M44 177 A98 98 0 1 1 196 177" pathLength="100"/><path id="needle" d="M120 2V31"/></svg>
+     <div class="rpm"><strong id="revCount">0</strong><small>RPM</small></div>
+     <div id="status">Ignition off</div>
+    </div>
+    <div class="stats" id="roadStats"><span><strong id="speed">—</strong> km/h</span><div id="shifts"><button id="minus" aria-label="Shift down">−</button><b id="gear">N</b><button id="plus" aria-label="Shift up">+</button></div></div>
+    <div class="stats" id="readings"><div><b id="loadValue">0%</b><small>throttle</small></div><div><b id="torque">0</b><small>N·m</small></div><div><b id="power">0</b><small>kW</small></div></div>
+    <div class="stats extra"><div><b id="oil">0</b><small>oil °C</small></div><div><b id="temp">25</b><small>coolant °C</small></div></div>
+    <div class="small calc">Simulated data</div>
+   </div>
+   <div id="rigtools">
+    <div class="row"><button id="ignition" aria-pressed="false">Ignition</button><button id="start" disabled>Start</button></div>
+    <div class="row"><button id="inset" aria-pressed="false">Cutaway</button><button id="slow" aria-pressed="false">Slow 1:170</button></div>
+    <label id="resistance" for="loadset">Load<input type="range" min="0" max="100" value="17" id="loadset"><output id="dynoLoad">17%</output></label>
+   </div>
+   <div id="accelerator"><div class="small">Throttle</div><b id="percent">0%</b><button id="pedal" aria-label="Accelerator. Hold or drag down. Keyboard W or up arrow."></button><span>Hold to rev</span></div>
+  </section>
+ </section>
+ <div id="tools">
+  <button id="autoplay" class="circle" title="Toggle automatic orbit" aria-label="Pause orbit"><svg viewBox="0 0 24 24"><path id="playIcon" d="M9 5v14m6-14v14"/></svg></button>
+  <button id="reset" class="circle" title="Reset view (R)" aria-label="Reset camera"><svg viewBox="0 0 24 24"><path d="M8 3H3v5M3 16v5h5m8 0h5v-5m0-8V3h-5"/><circle cx="12" cy="12" r="4"/></svg></button>
+ </div>
+ <div id="track" hidden><div class="eyebrow" id="tracking">Releasing bodywork</div><div><b id="travel"></b></div></div>
+ <div id="notice" role="status"></div>
 <section id="cab" hidden>
 <div id="topCab"><button data-go="0" class="ghost">← Exit</button><div class="selector"><select id="seat" aria-label="Move cockpit camera">
 <option value="driver">Driver</option><option value="wheel">Steering wheel</option><option value="ignition">Ignition</option><option value="gauges">Instruments</option><option value="pcm">Touchscreen</option><option value="pedals">Pedals</option><option value="gear">Gear selector</option><option value="passenger">Passenger</option><option value="cage">Behind the seats</option>
@@ -70,14 +81,10 @@
 <div class="drive"><button id="stop" class="ghost" data-act="brake">Brake</button><button id="rev" class="primary" data-act="gas">Accelerate</button></div></div>
 </section>
 </main>
-<div id="viewtools"><button id="reset" title="Reset view" aria-label="Reset camera"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M4.6 7.25A9 9 0 1 1 3.1 14M4 2v6h6"/></svg></button><button id="plus" aria-label="Zoom in">+</button><button id="minus" aria-label="Zoom out">−</button></div>
-<div id="index"><b id="num">01</b><i></i>04</div>
-<div id="drag"><span>↔</span> Drag to orbit <i></i> Scroll to explore</div>
-<div id="status" role="status">Assembling 911 GT3 RS…</div>
-<div id="hover" hidden></div>
-<dialog id="modal"><button class="close" aria-label="Close">×</button>
-<section id="specs"><div class="over">911 GT3 RS &nbsp; / &nbsp; 992.1</div><h2>Technical data</h2>
-<dl>
+<div id="fps" hidden></div><div id="hover" hidden></div>
+<dialog id="guide"><button class="circle close" aria-label="Close">×</button>
+<section id="specs" hidden><div class="over">911 GT3 RS &nbsp; / &nbsp; 992.1</div><h2>Technical data</h2>
+<button id="returnGuide">← Exhibit guide</button><dl>
 <dt>Engine</dt><dd>3,996 cm³ · naturally aspirated flat-six</dd>
 <dt>Power</dt><dd>386 kW / 525 PS at 8,500 rpm</dd><dt>Torque</dt><dd>465 Nm at 6,300 rpm</dd>
 <dt>Redline</dt><dd>9,000 rpm</dd><dt>Bore × stroke</dt><dd>102 × 81.5 mm</dd><dt>Compression</dt><dd>13.3 ∶ 1</dd>
@@ -86,18 +93,22 @@
 <dt>Wheelbase</dt><dd>2,457 mm</dd><dt>Front / rear tyres</dt><dd>275/35 ZR20 · 335/30 ZR21</dd>
 <dt>Brake discs</dt><dd>408 / 380 mm</dd><dt>Downforce</dt><dd>860 kg at 285 km/h</dd><dt>Nordschleife</dt><dd>6:49.328 · 20.8 km</dd>
 </dl><p>European launch specification. <a href="https://newsroom.porsche.com/dam/jcr%3A1d390f77-93c3-49c0-89c7-634f5f02b26a/S22_3515_en.pdf" target="_blank" rel="noopener">Porsche technical sheet ↗</a></p></section>
-<section id="help"><div class="over">FED 003 &nbsp; / &nbsp; EXHIBIT GUIDE</div><h2>Take the wheel.</h2>
-<p>Choose a chapter or scroll through the car. Drag to orbit or look around, pinch to zoom, and press R to reset. Select the wing, a door or a component to get closer.</p>
+<section id="help"><div class="over">FED 003 &nbsp; / &nbsp; EXHIBIT GUIDE</div><h2>Exhibit guide</h2>
+<p>Drag to orbit. Scroll or pinch to zoom. Pan with two fingers or Shift and drag. Press R to reset. Select a part to isolate it or hide it. In <b>Inspect the car</b>, choose Air paths, lift the bodywork or enter the cockpit.</p>
+<p><b>Explore the engine</b> to separate the assembly or follow piston 1 through 720°. Amber shows hot gases, blue shows the incoming charge. Pause to scrub through a cycle.</p>
+<p>On the <b>Test bench</b>, switch on Ignition and press Start. Hold W or the pedal to rev. Drag down for proportional input. In <b>Drivetrain</b>, shift with Q and E. Use Slow to follow the mechanism.</p>
+<p><button id="spec">Technical data ↗</button> &nbsp; <a href="https://github.com/federiconassi15/911-DEMO#readme" target="_blank" rel="noopener">Research and source ↗</a></p>
+<details><summary>Cockpit controls</summary></p>
 <p><strong>First drive</strong> &nbsp; Enter the cockpit and turn the key on the left. Press the selector for Drive, then hold W or Accelerate. The guided line follows an illustrated Eifel course with automatic braking in Drive. Drag the wheel or steer with A and D. Brake with S. Use Q and E for manual shifts or press the selector to return to automatic.</p>
 <p><strong>Track setup</strong> &nbsp; Turn the red drive mode dial twice. Tap PASM, PTV+ or ESC/TC to cycle its settings. Drag a dial sideways to change the value. Open the touchscreen’s Chassis tab to tune each axle, differential and stability setting. Use the two small wheel buttons to step values. DRS needs a straight above 85 km/h in Track mode.</p>
-<dl><dt>1 · 2 · 3 · 4</dt><dd>Overview · Aero · Engine · Cockpit</dd><dt>I · M · L · H</dt><dd>Ignition · Mode · Lights · Horn</dd><dt>Z · X · B</dt><dd>Left · Right · DRS</dd><dt>C · T · F</dt><dd>Next view · Stopwatch · Find controls</dd><dt>Esc</dt><dd>Back / exit</dd></dl>
-<label class="opt">Rendering<select id="quality"><option>Auto</option><option>Performance</option><option>Balanced</option><option>Ultra</option></select></label>
+<dl><dt>1 · 2 · 3 · 4</dt><dd>Exhibition · Car · Engine · Cockpit</dd><dt>I · M · L · H</dt><dd>Ignition · Mode · Lights · Horn</dd><dt>Z · X · B</dt><dd>Left · Right · DRS</dd><dt>C · T · F</dt><dd>Next view · Stopwatch · Find controls</dd><dt>Esc</dt><dd>Back / exit</dd></dl>
+</details><label class="opt">Rendering<select id="quality"><option>Auto</option><option>Performance</option><option>Balanced</option><option>Ultra</option></select></label>
 <label class="opt">Volume<input type="range" id="volume" min="0" max="100" value="52"></label>
 <label class="opt">Reduce motion<input type="checkbox" id="reduce"></label>
-<p id="device"></p>
+<label class="opt">Show frame rate<input type="checkbox" id="perf"></label><p id="device"></p>
 <p class="fine">An independent interactive reconstruction. Geometry, control logic, route and dynamics are approximations. Air paths are illustrative. Sound is synthesized. The camera controls and driving shortcuts belong to the exhibit. No affiliation with Porsche AG.</p></section>
 </dialog>
-<dialog id="cinema"><button class="close" aria-label="Close film">×</button><video controls playsinline preload="none"></video><div id="loading" role="status">Loading film…</div></dialog>
-<script type="importmap">{"imports":{"./app.mjs":"./app.mjs?v=617f2c556cb4","./body.mjs":"./body.mjs?v=617f2c556cb4","./boxer.mjs":"./boxer.mjs?v=617f2c556cb4","./cockpit.mjs":"./cockpit.mjs?v=617f2c556cb4","./controller.mjs":"./controller.mjs?v=617f2c556cb4","./course.mjs":"./course.mjs?v=617f2c556cb4","./display.mjs":"./display.mjs?v=617f2c556cb4","./dynamics.mjs":"./dynamics.mjs?v=617f2c556cb4","./geometry.mjs":"./geometry.mjs?v=617f2c556cb4","./instruments.mjs":"./instruments.mjs?v=617f2c556cb4","./road.mjs":"./road.mjs?v=617f2c556cb4","./scene.mjs":"./scene.mjs?v=617f2c556cb4","./shaders.mjs":"./shaders.mjs?v=617f2c556cb4","./software.mjs":"./software.mjs?v=617f2c556cb4","./sound.mjs":"./sound.mjs?v=617f2c556cb4","./visibility.mjs":"./visibility.mjs?v=617f2c556cb4"}}</script>
+<dialog id="cinema"><button class="circle close" aria-label="Close film">×</button><video controls playsinline preload="none"></video><div id="loading" role="status">Loading film…</div></dialog>
+<script type="importmap">{"imports":{"./app.mjs":"./app.mjs?v=dae525d0177b","./body.mjs":"./body.mjs?v=dae525d0177b","./boxer.mjs":"./boxer.mjs?v=dae525d0177b","./cockpit.mjs":"./cockpit.mjs?v=dae525d0177b","./controller.mjs":"./controller.mjs?v=dae525d0177b","./course.mjs":"./course.mjs?v=dae525d0177b","./display.mjs":"./display.mjs?v=dae525d0177b","./dynamics.mjs":"./dynamics.mjs?v=dae525d0177b","./geometry.mjs":"./geometry.mjs?v=dae525d0177b","./instruments.mjs":"./instruments.mjs?v=dae525d0177b","./road.mjs":"./road.mjs?v=dae525d0177b","./scene.mjs":"./scene.mjs?v=dae525d0177b","./shaders.mjs":"./shaders.mjs?v=dae525d0177b","./software.mjs":"./software.mjs?v=dae525d0177b","./sound.mjs":"./sound.mjs?v=dae525d0177b","./stand.mjs":"./stand.mjs?v=dae525d0177b","./visibility.mjs":"./visibility.mjs?v=dae525d0177b"}}</script>
 <script type="module">import "./app.mjs"</script>
 </body></html>

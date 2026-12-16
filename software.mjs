@@ -1,6 +1,6 @@
 // Compatibility rasterizer for a browser without GPU access. Draws the same indexed meshes.
 import {mm,camera,clamp} from './geometry.mjs'
-import {transforms} from './scene.mjs'
+import {transforms,pedalPose} from './scene.mjs'
 export function software(canvas,model,img){
  const ctx=canvas.getContext('2d',{alpha:true}),atlas=document.createElement('canvas')
  atlas.width=img.width;atlas.height=img.height
@@ -26,6 +26,11 @@ export function software(canvas,model,img){
   let rim=1-facing;rim*=rim;rim*=rim
   let l=met?.54+.46*t+.33*strip:.728+.124*up+.196*t
   let p=met?.137*strip*strip+.081*rim:.094*strip*strip*(1-rough)+.104*rim*(1-rough)
+  if(v[k+10]===0&&rough<.16){
+   let band=Math.max(0,1-Math.abs(ref-.2-.12*side)*5.7)
+   l=.734+.13*up+.144*t-.07*Math.max(0,.37-ref)
+   p=.068*strip+.105*band*band+.104*rim
+  }
   if(v[k+10]===2){l=.63+.78*t+.18*up;p=.035*rim+.029*strip}
   if(v[k+10]===7){l=.69;p=.025+.18*Math.max(0,up)+.17*strip+.26*rim}
   if(v[k+10]===3)p+=.019*Math.max(0,ref)
@@ -103,7 +108,7 @@ export function software(canvas,model,img){
    if(allowed&&key===cacheKey&&saved){
     pixels.data.set(saved.bytes);ids.set(saved.ids);zbuf.set(saved.z)
    }else{
-    new Uint32Array(pixels.data.buffer).fill(state.inside?0:0xfffffbf7);ids.fill(0);zbuf.fill(0)
+    new Uint32Array(pixels.data.buffer).fill(state.inside?0:0xfff6f8f8);ids.fill(0);zbuf.fill(0)
     batch(cam,groups,0,0,w,h,allowed?0:-1)
     if(allowed){
      if(!saved||saved.z.length!==zbuf.length)saved={bytes:pixels.data.slice(),ids:ids.slice(),z:zbuf.slice()}
@@ -112,6 +117,12 @@ export function software(canvas,model,img){
     cacheKey=key
    }
    if(allowed)batch(cam,groups,0,0,w,h,1)
+   const rect=state.pedalRect
+   if(rect&&rect.height>0){
+    const ratio=rect.width/rect.height,c=camera(pedalPose(ratio),ratio)
+    zbuf.fill(0)
+    batch(c,transforms(model,{e:state.e,pedal:true,pedalOnly:true}),rect.x*sc,rect.y*sc,rect.width*sc,rect.height*sc)
+   }
    ctx.putImageData(pixels,0,0);return groups
   },
   pick(x,y){return groups[ids[Math.floor(y*h/innerHeight)*w+Math.floor(x*w/innerWidth)]-1]?.p},

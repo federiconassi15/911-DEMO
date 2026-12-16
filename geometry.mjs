@@ -41,7 +41,7 @@ const signed=(a,n)=>Math.sign(a)*pow(abs(a),n)
 export function spline(path,t,k=1){
  const n=path.length-1,w=clamp(t)*n,i=Math.min(n-1,w|0),x=w-i
  const a=path[Math.max(0,i-1)],b=path[i],c=path[i+1],d=path[Math.min(n,i+2)]
- return b.map((v,j)=>mix(v,c[j],x*x*(3-2*x))+.5*k*x*(1-x)*((1-x)*(c[j]-a[j])+x*(c[j]-d[j])))
+ return b.map((v,j)=>mix(v,c[j],x*x*(3-2*x))+.5*k*x*(1-x)*((1-x)*(c[j]-a[j])+x*(v-d[j])))
 }
 export class Mesh {
  constructor(){this.vertices=[];this.indices=[];this.parts=[];this.local=I}
