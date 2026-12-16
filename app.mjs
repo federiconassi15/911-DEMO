@@ -76,7 +76,7 @@ function cabinFlight(orig,k){
  const u=ease(k,0,.92),eye=spline(path,u,.64)
  const aa=mix(orig.az,angle(orig.az,0),smooth(k,0,.452)),az=mix(aa,angle(aa,z.az),smooth(k,.43,.936))
  const lens=mix(mix(orig.lens,.651,smooth(k,0,.418)),z.lens,smooth(k,.51,1))
- const q=frames(eye,az,mix(orig.el,.248,u),lens,mix(a.d,.54,u))
+ const q=frames(eye,az,mix(orig.el,z.el,u),lens,mix(a.d,.54,u))
  q.shift=lerp(orig.shift,[0,0],smooth(k,0,.4))
  return q
 }
@@ -339,7 +339,7 @@ window.addEventListener('keydown',v=>{
   if(['a','d','arrowleft','arrowright'].includes(k)){ui.steer=k==='a'||k==='arrowleft'?1:-1;return}
  }
  if(k==='+'||k==='-'||k==='='){if(mode===3&&ui.setup!=null){control.tune(k==='-'?-1:1);ui.update=true;dirt()}else zoomBy(k==='-'?1.169:.851);return}
- if(mode>=2&&keys[k]){v.preventDefault();hold(keys[k])}
+ if((mode===3||mode===2&&['gas','start'].includes(keys[k]))&&keys[k]){v.preventDefault();hold(keys[k])}
 })
 window.addEventListener('keyup',v=>{
  let k=v.key.toLowerCase()
