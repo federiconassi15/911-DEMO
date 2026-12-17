@@ -139,6 +139,8 @@ export function boxer(g){
 export const cycle=(a,j=0,s=1)=>((a+j*TAU/3+(s<0?TAU:0))%(2*TAU)+2*TAU)%(2*TAU)
 export function motorPose(p,s){
  let q=T(...mul(p.move||O,s.explode||0)),a=s.angle||0
+ // In the interactive breakdown, clear the case so the crank stays visible.
+ if(s.section&&p.id==='case')q=T(0,.388*(s.explode||0),0)
  if(p.cam){
   let [s,k,y,z]=p.cam
   q=M(q,pivot(add(axis,[0,y,z]),RX(-a/2)))

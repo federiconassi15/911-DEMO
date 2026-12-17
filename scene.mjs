@@ -77,9 +77,10 @@ export function transforms(mesh,s={}){
   if(p.glass){if(s.inside)continue;alpha=.675}
   if(p.group==='shade'){if(s.inside||s.race)continue;alpha=.74}
   if(s.e?.lift&&p.group==='body')matrix=mm(pivot([1.157,.366,0],RZ(-.018)),matrix)
+  if(s.extract&&p.group==='shade')alpha*=Math.max(0,1-s.extract*2.4)
   if(s.lift>0){
    if(p.group==='body'||p.group==='cab')matrix=mm(T(0,s.lift*1.63,0),matrix)
-   if(p.group==='wheels'||p.group==='brake')matrix=mm(T(0,0,Math.sign(p.center[2])*s.lift*.46),matrix)
+   if(p.group==='wheels'||p.group==='brake')matrix=mm(T(0,0,Math.sign(p.center[2])*(s.lift*.46+3.45*(s.extract||0))),matrix)
   }
   if(s.exhibit&&p.id===s.select)hot=1
   a.push({p,matrix,alpha,hot})

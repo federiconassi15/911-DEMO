@@ -16,7 +16,7 @@ const view=$('view'),reduce=matchMedia('(prefers-reduced-motion: reduce)'),sound
 const e=engine(),panel=document.createElement('canvas'),s={e,panel,motor:false,cut:true,angle:0,explode:0,hide:new Set(),time:0},ui={page:0,setup:null,track:false,dirty:true,update:true,gas:0,brake:0,steer:0,lateral:0,muted:false,guide:true,soundUI:()=>press('audio',sound.enabled)}
 let mode=0,scene,model,vis=[],cam,lastTime=0,acc=0,timer,zoom=1,heading=0,tilt=0,goTime=0,transition,seatStart,seatTime=0
 let viewFrom,lastPose,seat='driver',quiet=reduce.matches,turn=!quiet,spread=0,open=0,stream=true,lastDraw=0,lastGauge=0,lastUI=0,freeze=false
-let lastWheel=-500,roll=0,gap=0,ready=false,focus=null,drag=null,hints=false,markerList=[],over=null
+let gap=0,ready=false,focus=null,drag=null,hints=false,markerList=[],over=null
 const controls=new Map(),paint=instruments(panel,e,ui)
 const portrait=()=>innerWidth<=760&&innerHeight>530||innerWidth/innerHeight<=.8
 const frame=()=>new Promise(requestAnimationFrame)
@@ -115,7 +115,7 @@ function exterior(k){
   const cut=s.cut,ex=s.explode,rig=s.bench
   const w=(cut?1.313:1.55)+1.037*ex+.371*rig
   const h=(cut?1.016:1.25)+.713*ex+.148*rig
-  def=stage([1.51,.448-.09*rig,0],cut?-.488:1.114,cut?.973:.451,h*(mobile?1.28:1),w*(m?1:1.22),2.73,mobile?0:.054,m?bench()?.095:.051:short?.038:.015)
+  def=stage([1.51,.448-.09*rig,0],cut?-.488:1.114,cut?.973:.451,h*(mobile?1.28:1),w*(m?.91-.11*rig:1.22),2.73,mobile?0:.054,m?bench()?.095:.051:short?.038:.015)
  }
  if(part&&k===mode){
   const item=vis.find(t=>t.p===part)
@@ -168,7 +168,7 @@ function pinTags(){
  }
 }
 function select(id){
- if(!id){tween();reset();return}
+ if(!id){tween();s.solo=null;reset();show('show',!!s.hide.size||!!s.subset);return}
  let p=model.parts.find(p=>p.id===id)
  if(!p||p.charge||p.group==='stand'||p.group==='shade'||p.group==='air'||mode===1&&p.group==='cab')return
  if(p.group==='engine'&&mode!==2){go(2);return}
@@ -251,13 +251,13 @@ function position(t){
    let midshot={...exterior(1),at:[.175,.677,0],az:.617,el:.32,span:Math.max(3.43,6.14*innerHeight/innerWidth)}
    ret=blend(blend(start,midshot,ease(x,0,.43)),exterior(2),ease(x,.32,.985))
    if(!into)ret=blend(viewFrom,ret,smooth(k,0,.3))
-   s.lift=ease(x,.214,.794)*2.12;s.source=true
+   s.extract=ease(x,.214,.794);s.lift=s.extract*2.12;s.source=true
    active=x>.82?2:1
    text('tracking',into?(x<.3?'Releasing bodywork':x<.68?'Lifting the body':'Positioning the flat-six'):(x>.4?'Returning the engine':'Closing the bodywork'))
    $('travel').style.transform='scaleX('+k+')'
   }else ret=blend(viewFrom,exterior(b),ease(k))
   if(k>=1){
-   mode=active=b;transition=null;s.lift=0;s.source=false;e.door[0]=0;e.left=0;ui.update=true
+   mode=active=b;transition=null;s.lift=0;s.source=false;s.extract=0;e.door[0]=0;e.left=0;ui.update=true
    auto(!quiet&&mode===0);panels();sound.click(718)
   }
  }else if(active===3){
@@ -415,7 +415,7 @@ $('enter').onclick=()=>go(3)
 $('back').onclick=()=>{
  if(transition){
   const prev=transition
-  transition=null;mode=prev.from;powerOff();s.lift=0;s.source=false;restore();panels();auto(!quiet&&!mode);return
+  transition=null;mode=prev.from;powerOff();s.lift=0;s.source=false;s.extract=0;s.bench=0;restore();panels();auto(!quiet&&!mode);return
  }
  go(mode===2?1:0)
 }
@@ -632,8 +632,8 @@ function tick(t){
  let moving=transition||snapshot||seatStart||spin||rig||!$('fps').hidden||e.speed>0||ui.gas||Math.abs(e.left-e.door[0])>.001||Math.abs(e.right-e.door[1])>.001
  if(spin&&!transition)drift+=delta*(mode===2?.138:.064)
  if(!transition&&Math.abs(liftTarget-s.lift)>.0005){s.lift=mix(s.lift,liftTarget,quiet?1:1-Math.exp(-delta*5.2));moving=true}
- if(!transition&&Math.abs(+rig-s.bench)>.0004){s.bench=mix(s.bench,+rig,quiet?1:1-Math.exp(-delta*7));moving=true}
- if(!rig&&s.bench<.001)s.bench=0
+ if(Math.abs(+rig-s.bench)>.0004){s.bench=mix(s.bench,+rig,quiet?1:1-Math.exp(-delta*7));moving=true}
+ if(!rig&&(s.bench<.001||transition&&mode!==2))s.bench=0
  if(mode===2&&section==='cut'&&turn){s.angle=(s.angle+delta*1.65)%(4*PI);moving=true}
  if(mode===1&&!quiet&&stream){s.time=e.time;moving=true}
  if(Math.abs(spread-s.explode)>.0005){s.explode=mix(s.explode,spread,quiet?1:1-Math.exp(-delta*6));moving=true}
