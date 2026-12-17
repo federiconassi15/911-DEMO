@@ -20,8 +20,8 @@ for(const [id,eye,az,el,lens] of [[6,[.191,.964,.366],1.571,.292,.831],[7,[-.06,
 }
 for(const [frame,at,az,el,span,lens,s] of [
  [9,[.09,.755,0],.737,.17,3.8,2.52,{aero:true,time:2.24,drs:.7}],
- [10,[1.51,.445,0],-.689,.658,1.565,2.63,{motor:true,angle:2.94,explode:1,cut:true}],
- [11,[1.51,.445,0],.618,.578,.861,2.69,{motor:true,angle:3.74,cut:true}]
+ [10,[1.51,.445,0],1.114,.451,1.874,2.73,{motor:true,angle:2.94,explode:1,section:true}],
+ [11,[1.51,.445,0],-.488,.973,1.016,2.73,{motor:true,angle:3.74,cut:true,section:true}]
 ]){
  const c=camera({az,el,span,lens,at},16/9)
  const items=transforms(m,s).map(({p,matrix,alpha,hot})=>[p.start,p.count,alpha,hot,matrix])

@@ -3,7 +3,7 @@ import fs from 'node:fs'
 import vm from 'node:vm'
 const read=name=>fs.readFileSync('site/'+name,'utf8')
 const uri=(file,mime)=>'data:'+mime+';base64,'+fs.readFileSync('site/'+file).toString('base64')
-const modules=['geometry','visibility','dynamics','course','sound','body','cockpit','instruments','road','controller','boxer','scene','shaders','software','display','app']
+const modules=['geometry','visibility','dynamics','course','sound','body','cockpit','instruments','road','controller','boxer','stand','scene','shaders','software','display','app']
 let js="'use strict';const bundle=Object.create(null);\n"
 for(let key of modules){
  let src=read(key+'.mjs').replace(/^import (.+?) from '\.\/(.+?)\.mjs'/gm,(_,items,id)=>'const '+items.replace('* as ','')+'=bundle.'+id+';')

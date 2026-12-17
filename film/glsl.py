@@ -21,7 +21,7 @@ void main(){
  if(properties.y==24.)world.y+=8.2*smoothstep(-1.3,-.25,timing.z);
  float dz=18.*(sin(z+f/59.)-sin(z)-f/59.*cos(z));
  float dy=7.8*(sin(y+f/84.)-sin(y)-f/84.*cos(y));
- float a=smoothstep(-.8,1.8,timing.z);
+ float a=1.;
  world.z+=a*dz;
  world.y+=a*dy;
  }
@@ -298,7 +298,8 @@ void main(){
  c=mist(c,V,max(0.,d-7.));
  if(k==6)c=rgb*1.28;
  float t=timing.z;
- float daylight=smoothstep(-.38,.13,t-.028*world.x);
+ if(k==7)c+=env*.21+vec3(.008,.015,.022);
+ float daylight=1.;
  if(daylight<.999){
   float pass=-3.6+6.6*fract((t+19.)/5.6);
   float b=rough*rough*.6+.021;

@@ -6,7 +6,7 @@ The series foundation is a small, dependency-free ES module graph. It retains th
 
 | Source | Responsibility |
 | --- | --- |
-| `site/geometry.mjs`, `body.mjs`, `cockpit.mjs`, `boxer.mjs` | Parametric surfacing, livery UVs, hard parts, cockpit controls, boxer kinematics and flow paths. X points aft, Y up, Z to the driver's left. |
+| `site/geometry.mjs`, `body.mjs`, `cockpit.mjs`, `boxer.mjs`, `stand.mjs` | Parametric surfacing, livery UVs, hard parts, cockpit controls, boxer kinematics and flow paths. X points aft, Y up, Z to the driver's left. |
 | `site/scene.mjs`, `display.mjs`, `shaders.mjs`, `software.mjs` | Part transforms, rendering, depth and ID picking, material shading, adaptive resolution and CPU fallback. |
 | `site/app.mjs`, `controller.mjs`, `instruments.mjs` | Camera paths, pointer and key gestures, projected control points, screen hit tests and the live 1,536 × 1,024 display atlas. |
 | `site/dynamics.mjs`, `course.mjs`, `road.mjs` | Gear ratios, torque, lap timing, 32 named stations and a projected road with curvature, grades and banking. |
@@ -54,10 +54,10 @@ Build independent, named meshes and import them into an empty Blender scene. Reb
 python3 scripts/panel.py
 node scripts/model.mjs
 blender -b --factory-startup --python-exit-code 1 -t 3 -P scripts/check_model.py -- delivery/FED-003-GT3RS.glb --save
-blender -b delivery/FED-003-GT3RS.blend --python-exit-code 1 -t 7 -P scripts/studio.py -- work/hero.png 2304 112 --write
+blender -b delivery/FED-003-GT3RS.blend --python-exit-code 1 -t 7 -P scripts/studio.py -- work/hero.png 1920 36 --write
 ```
 
-The GLB carries 27 finishes and two embedded textures. Wheels, wing flap, doors and engine parts have separate origins for editing. Blender opens on the front three-quarter camera. Four alternate cameras cover the profile, roof, cockpit and rear. The instruments use a still texture in the portable models. Live behaviour belongs to the exhibit. Camera animation for the film is in the rendering code.
+The GLB carries 29 finishes and two embedded textures. Wheels, wing flap, doors and engine parts have separate origins for editing. Blender opens on the front three-quarter camera. Four alternate cameras cover the profile, roof, cockpit and rear. The instruments use a still texture in the portable models. Live behaviour belongs to the exhibit. Camera animation for the film is in the rendering code.
 
 For a faster check of the exhibit shader and mesh, run these steps. The twelve PNGs in `work/test/` include the exterior, driver, PCM, pedals, wing and engine.
 
@@ -69,37 +69,36 @@ python3 film/render.py work/test 1152 raw
 
 ## Film
 
-![Two-second samples from the 39-second master](media/film.jpg)
+The 90-second edit has 5,400 frames at 60 fps. All camera coordinates are in metres. The studio and road share a rear camera pose in `film/timing.mjs`. Its target, lens, shift and orientation meet at frame 4,470. The setting changes in a match cut. A 240 Hz simulation supplies four steps per frame, with 200 audio samples per step at 48 kHz.
 
 | Time in seconds | Shot |
 | --- | --- |
-| 0–6.64 | The four-point light signature appears. The camera picks up the wing supports and the tail light bar. |
-| 6.64–11.20 | A wheel close-up gives way to the front three-quarter view as the engine catches and revs. |
-| 11.20–22.96 | One camera arcs around the flank. The car begins to accelerate at 16 seconds. The shutter lifts, the rear camera crosses into sunlight at 18 seconds and rises off the rear quarter. |
-| 22.96–32.06 | Front tracking, wheel detail under load and an overhead move through the bends. |
-| 32.06–39 | Rear chase, pull-away, then the three-second end title. |
+| 0–6.5 | White studio reveal, frontal year card and travelling three-quarter shot. |
+| 6.5–15.5 | Wing detail, wheel and instrument cluster, front wheel removal and brake. |
+| 15.5–26.54 | Body lift and a clean view of the engine. |
+| 26.54–43.5 | Component separation, flywheel detail and a colour-coded combustion cycle. |
+| 43.5–65 | Ignition, pedal, telemetry and the running mechanism on its cradle. |
+| 65–74.5 | Reassembly and a sweep behind the wing. |
+| 74.5–87 | Rear chase, parallel tracking, passenger-side camera and telephoto pull-away. |
+| 87–90 | Closing title and credits. |
 
-The car and camera share a continuous transform through the threshold. A moving shutter exposes the forest before the car clears the studio. The key light, sky reflection, shadows and exposure follow the crossing. Wheel rotation comes from travelled distance. The body pitches under load and braking, with separate roll and heave offsets. The camera uses a small amount of speed-dependent movement. These are choreographed motions.
-
-The same 240 Hz state drives the picture and sound. At 48 fps each frame spans five simulation ticks. The mix renders 200 samples per tick at 48 kHz. Ignition, RPM, load and shift cuts feed the engine voice. The sound design adds room reflections, wind, brake texture, bass and transition accents.
+The film uses real-time geometry with separate studio and road shaders. The road renderer includes forest geometry, moving reflections, shadow maps and velocity blur. The studio renderer uses the same surfaces as the interactive exhibit. The film scripts generate the camera data, captions, lighting, closing title and audio. Render with these commands from a working copy.
 
 ```sh
 bash film/picture.sh
 bash film/master.sh
-python3 scripts/trees.py
 node scripts/offline.mjs
 python3 tests/release.py
 ```
 
-The picture pass streams 2,240 × 1,260 RGBA frames into FFmpeg. The mastering pass builds the title and stereo mix, writes a 1,920 × 1,080 H.264 file and makes a separate 1,280 × 720, 24 fps web encode. It replaces the existing movie segments in `site/film/`. The standalone release checks require both model exports from the preceding section.
+The first command runs `track.sh` and `studio.sh`. The second builds the sound mix and end title, combines them with both picture reels and writes the master to `delivery/FED-003.mp4`. It also replaces the site's 720p30 movie segments. Run the offline builder after encoding. The release checker also expects the exported GLB and Blender files.
 
-To preview selected frames after the picture setup has run, use `python3 film/speed.py 1280 still 800 852 864 935 1190`. Results go to `work/review/`. The studio threshold is frame 864 at 48 fps.
-
-To extract the supplied web movie without recomputing the scene, run the following command on Linux.
+For a faster check, render individual frames before making a full master.
 
 ```sh
-mkdir -p delivery
-cat site/film/p[0-9][0-9][0-9] > delivery/FED-003-web.mp4
+python3 scripts/panel.py
+node film/studio.mjs check
+python3 film/render.py work/studio 1152 raw
 ```
 
-The committed project contains the web movie and all generators. The full master, packed Blender scene, GLB and single-file site are separate exports. Rebuilding with different renderer, font rasterizer or encoder versions can change the pixels and checksums.
+The check produces 36 studio samples in `work/studio`. After the track setup in `track.sh`, run `python3 film/speed.py 1280 still 0 310 482 733` for one sample from each track angle. The shot lists use zero-based frame numbers. Keep exported files separate from the source directory when making a clean archive.

@@ -100,6 +100,9 @@ if __name__=='__main__':
  with open(path/'frames') as f:
   for i,line in enumerate(f):
    v=json.loads(line);im=render.draw(v)
+   if "time" in v:
+    from titles import titles
+    im=titles(im,v)
    if mode=='stream':sys.stdout.buffer.write(im.tobytes())
    else:im.convert('RGB').save(path/('%05d.png'%v['frame']),compress_level=2)
    if i%120==0 or i==15:print(i,v['frame'],round(time.time()-t,2),'s',file=sys.stderr,flush=True)

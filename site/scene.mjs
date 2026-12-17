@@ -1,5 +1,6 @@
+import {stand} from './stand.mjs'
 import {count,packed} from './visibility.mjs'
-import {boxer,motorPose,traces} from './boxer.mjs'
+import {boxer,motorPose,traces,cycle} from './boxer.mjs'
 import {Mesh,T,I,M,spline,RZ,RX,RY,pivot,mm,clamp,sin,cos} from './geometry.mjs'
 import {cockpit,hub,tilt,ignition} from './cockpit.mjs'
 import {body} from './body.mjs'
@@ -16,12 +17,18 @@ export function build(baked=true){
   }
  }
  cockpit(g)
- boxer(g);traces(g)
+ boxer(g);traces(g);stand(g)
  return g.finish()
 }
 export function transforms(mesh,s={}){
  let a=[]
  for(let p of mesh.parts){
+  if(s.pedalOnly&&p.group!=='pedal'&&p.act!=='gas')continue
+  if(p.group==='pedal'){if(s.pedal)a.push({p,matrix:I,alpha:1,hot:0});continue}
+  if(p.group==='stand'){
+   if(s.bench)a.push({p,matrix:T(0,-.45*(1-s.bench),0),alpha:p.id==='benchshade'?.67*s.bench:1,hot:0})
+   continue
+  }
   if(p.group==='air'){
    if(!s.aero)continue
    let matrix=p.pulse?T(...spline(p.pulse,((s.time||0)*.62+1+p.offset)%1)):I
@@ -29,10 +36,19 @@ export function transforms(mesh,s={}){
   }
   if(p.group==='engine'){
    if(!s.source&&!s.motor)continue
+   if(p.charge){
+    const [sign,j,fresh]=p.charge,phase=cycle(s.angle||0,j,sign)
+    if(s.cut&&!s.solo&&!s.subset&&fresh===(phase>=2*Math.PI))a.push({p,matrix:motorPose(p,s),alpha:fresh?.47:.56,hot:0})
+    continue
+   }
+   if(s.subset==='rotor'&&!(p.piston||p.rod||p.spin))continue
+   if(s.subset==='valves'&&!(p.cam||p.valve))continue
+   if(s.section&&s.cut&&/^(feed|headers|liner|sump)/.test(p.id)&&p.id!==s.solo)continue
    if((s.cut&&p.outer)||(s.solo&&s.solo!==p.id)||s.hide?.has(p.id))continue
    a.push({p,matrix:motorPose(p,s),alpha:1,hot:p.id===s.select||p.id===s.hover?1:0});continue
   }
   if(s.motor)continue
+  if(s.exhibit&&(s.hide?.has(p.id)||s.solo&&s.solo!==p.id))continue
   if(s.race&&p.group==='cab')continue
   if(s.inside&&!s.travel&&s.cpu&&['wing','uprights','quarter-1','quarter1','nose'].includes(p.id)&&s.view!=='cage'&&s.forward)continue
   if(s.inside&&!s.travel&&['wheels','brake','shade'].includes(p.group))continue
@@ -61,7 +77,15 @@ export function transforms(mesh,s={}){
   if(p.glass){if(s.inside)continue;alpha=.675}
   if(p.group==='shade'){if(s.inside||s.race)continue;alpha=.74}
   if(s.e?.lift&&p.group==='body')matrix=mm(pivot([1.157,.366,0],RZ(-.018)),matrix)
+  if(s.extract&&p.group==='shade')alpha*=Math.max(0,1-s.extract*2.4)
+  if(s.lift>0){
+   if(p.group==='body'||p.group==='cab')matrix=mm(T(0,s.lift*1.63,0),matrix)
+   if(p.group==='wheels'||p.group==='brake')matrix=mm(T(0,0,Math.sign(p.center[2])*(s.lift*.46+3.45*(s.extract||0))),matrix)
+  }
+  if(s.exhibit&&p.id===s.select)hot=1
   a.push({p,matrix,alpha,hot})
  }
  return a.sort((a,b)=>b.alpha-a.alpha)
 }
+
+export const pedalPose=aspect=>({at:[-.668,.33,.242],az:1.04,el:.385,span:Math.max(.253,.173/aspect),lens:2.6})

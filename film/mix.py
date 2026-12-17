@@ -2,9 +2,8 @@
 from scipy import signal
 from scipy.io.wavfile import write
 import numpy as np,json
-from PIL import Image,ImageFont,ImageDraw
 fs=48000
-T=39
+T=90
 n=fs*T
 t=np.arange(n)/fs
 tau=np.pi*2
@@ -20,53 +19,46 @@ def env(a,b,c,d):return curve(a,b)*curve(d,c)
 def bell(a,w):return np.exp(-((t-a)/w)**2)
 def late(x,sec):
  m=int(fs*sec);return np.pad(x,(m,0))[:n]
-boxer=np.pad(np.fromfile('work/boxer.f32','<f4'),(0,fs*3))
-trace=np.array(json.load(open('work/race/trace.json')))
-speeds=np.interp(t,np.arange(len(trace))/240,trace[:,2])/210
-air=env(15.7,18.3,35.6,36.57)
-voice=.315*boxer*(.72+.21*curve(13,17)+.18*env(25.88,26.26,28.53,28.87))*curve(36.28,35.63)
-base=filt(voice,38,15100)
+trace=np.asarray(json.load(open('work/race/trace.json')))
+speeds=np.interp(t,np.arange(len(trace))/240,trace[:,2])/230
+boxer=np.fromfile('work/boxer.f32','<f4')
+assert len(boxer)==n
+air=env(73.92,75.03,85.64,87.05)
+perspective=1-.79*curve(84.76,87)
+voice=.356*boxer*perspective*(.79+.24*curve(72,74.62)+.15*env(81.93,82.11,83.8,84.12))*curve(87.16,86.76)
+base=filt(voice,39,15800)
 echo=late(base,.049)*.13+late(base,.081)*.073+late(base,.163)*.066
-mix=base+echo*curve(18.87,17.42)
-bass=np.zeros(n)
-for a,b,f,level in [(0,6.03,36.71,.077),(3.45,8.94,55,.053),(8.48,15.77,43.65,.054),(11.2,17.73,65.41,.039),(14.6,17.89,73.42,.032),(17.83,24.51,36.71,.065),(22.91,29.3,48.999,.051),(26.04,33.02,55,.041),(28.7,36.06,43.65,.052),(35.87,39,36.71,.103)]:
- e=env(a,a+.84,b-.9,b)
- tone=sum(np.sin(tau*(f*o*t+.14*np.sin(t*.73+o)))/o**1.25 for o in (1,2,3,4,6))
- bass+=tone*e*level
-mix+=bass+band(48,142)*env(0,.92,15.66,17.72)*.021
-for a,vol in [(.53,.235),(3.51,.19),(5.97,.28),(8.97,.189),(11.21,.17),(15.98,.176),(17.82,.38),(22.97,.18),(26.04,.179),(28.69,.13),(32.04,.188),(35.95,.36)]:
- q=np.maximum(t-a,0)
- mix+=vol*np.sin(tau*(38*q+.95*(1-np.exp(-43*q))))*np.exp(-3.2*q)*(q>0)
- mix+=vol*.24*bell(a,.02)*band(330,3100)
-mix+=band(52,338)*.082*bell(17.68,.461)+.083*band(388,733)*bell(17.81,.18)
-for a in [6,16,18.2292,19.82,22.25,34.5]:mix+=.112*band(117,820)*bell(a,.027)+.053*band(1733,5500)*bell(a,.009)
-for a in [1.01,1.15,3.54,5.91,6.08,11.24]:
- q=np.maximum(0,t-a)
- mix+=.027*np.sin(q*tau*990)*np.exp(-q*58)+.035*band(400,2700)*bell(a,.007)
+mix=base+echo*curve(75.43,74.31)
+# A low interval beneath the orbit, a dry pulse on each mechanical beat.
+def slice_at(a,b):return slice(round(max(0,a)*fs),min(n,round(b*fs)))
+for k,(a,b,f) in enumerate([(0,7,36.71),(3,12,55),(6.2,15.8,43.65),(10.9,18.3,36.71),(15.3,24,55),(20,28.8,73.42),(23,33.3,43.65),(26.53,39.6,36.71),(33,44,55),(36,46.4,65.41),(41.1,47.51,73.42),(47.6,55.88,36.71),(54,62.3,43.65),(59,67,55),(63.47,73.71,36.71),(67.2,75.17,73.42),(73.3,82.56,43.65),(78.46,86.96,55),(86.87,90,36.71)]):
+ sl=slice_at(a,b);u=t[sl]-a;L=b-a
+ e=np.minimum(1,np.maximum(0,np.minimum(u*1.7,(L-u)*.74)))
+ mix[sl]+=sum(np.sin(tau*(f*o*u+.1*np.sin(u*.72+o)))/o**1.17 for o in (1,2,3,4,6))*e*(.05 if k<10 else .036)
+beats=[.45,2.6,6.5,9.5,12,13.35,15.5,17.2,21.39,22.5,26.54,28.71,31.49,33,35.88,36,37.18,38.36,39.55,40.73,43.5,45.43,46,47,50,52.6,54,56.34,61.4,64.1,65,68.12,70.54,72.1,74.5,79.3,82.1,84,86.98]
+low=band(60,337);body=band(347,1520);high=band(2000,7110)
+for k,a in enumerate(beats):
+ sl=slice_at(a-.8,a+1.6);u=t[sl]-a;q=np.maximum(0,u)
+ vol=.3 if a in (74.5,86.98,15.5,36) else .12 if a<47 else .095
+ mix[sl]+=vol*(np.sin(tau*(38*q+.95*(1-np.exp(-43*q))))*np.exp(-3.2*q)+.175*body[sl]*np.exp(-(u/.013)**2))
+ if a in (6.5,12,15.5,22.5,26.54,36,43.5,65,72.1,74.5,86.98):
+  mix[sl]+=(.07*low[sl]+.027*body[sl])*np.exp(-((u+.05)/.33)**2)
+for a in [7.6,8.98,12.95,13.13,13.36,17.16,19.65,26.77,27.28,27.87,28.26,30.5,33.8,35.86,39.53,43.97,44.22,46.04,47,47.22,52.57,54.1,64,68.32,69.27,70.34]:
+ sl=slice_at(a-.031,a+.23);q=t[sl]-a
+ mix[sl]+=.074*body[sl]*np.exp(-(q/.014)**2)+.052*high[sl]*np.exp(-(q/.005)**2)+.043*np.sin(tau*942*q)*np.exp(-55*np.abs(q))
+mix+=.017*low*env(0,.61,45,46)+.01*body*env(47,47.28,47.45,47.68)
 left=[]
 for side in [-1,1]:
- wing=mix*(1+side*.083*np.sin(1.37*t))
- wing+=late(echo,.023+.011*side)*.61
+ wing=mix*(1+side*.063*np.sin(1.37*t))
+ wing+=late(echo,.023+.011*side)*.56
  wing+=late(base,.031+side*.0054)*(.16+.075*np.sin(7*t))*air
  wing+=(.031*band(78,366)+.016*band(356,1540)+.009*band(2550,9040))*speeds*air
- wing+=.013*band(733,7800)*env(1,3.4,18,19.8)
- for a,v in [(3.49,.044),(6.64,.031),(11.17,.041),(17.83,.112),(21.54,.064),(22.98,.07),(26.04,.066),(28.74,.043),(32.05,.07),(35.91,.094)]:
-  wing+=bell(a+.074*side,.211)*band(127,1228)*v
+ wing+=.005*band(733,7800)*env(1,3.4,45,46)
+ for a in [6.5,13.57,17.41,26.61,33,40.61,43.54,65.1,69.12,73.98,74.5,79.3,82.1,84,86.99]:
+  sl=slice_at(a-1,a+1);wing[sl]+=.044*body[sl]*np.exp(-((t[sl]-a-.082*side)/.213)**2)
  wing+=band(261,1420)*np.interp(t,np.arange(len(trace))/240,trace[:,5])*.041
- left.append(wing*env(0,.31,38.17,38.98))
-st=np.tanh(np.stack(left,axis=-1)*1.12)
-st*=.77/np.max(np.abs(st))
+ left.append(wing*env(0,.31,89.12,89.96))
+st=np.tanh(np.stack(left,axis=-1)*1.3)
+st*=.81/np.max(np.abs(st))
 print('peak / RMS',np.max(np.abs(st)),np.sqrt(np.mean(st**2)))
 write('work/mix.wav',fs,np.round(st*32767).astype('<i2'))
-im=Image.new('RGB',(1920,1080),'#060c14')
-d=ImageDraw.Draw(im)
-def text(y,words,sz,colour,track=0,wt=700):
- f=ImageFont.truetype('site/inter-'+str(wt)+'.ttf',sz)
- x=960-(sum(f.getlength(k) for k in words)+track*(len(words)-1))/2
- for k in words:
-  d.text((x,y),k,anchor='lm',font=f,fill=colour)
-  x+=f.getlength(k)+track
-text(376,'FED   /   003',26,'#6daeff',7)
-text(522,'911 GT3 RS',154,'#f1f6ff',-6)
-text(678,'ENGINEERED FOR THE LIMIT.',28,'#d7e5f6',7,400)
-im.save('work/end.png')

@@ -74,7 +74,15 @@ void main(){
    if(type==4)spec*=.46;
    c=mix(c,vec3(refl),.024+.364*rim*(1.-rough))+spec;
    if(type==0&&rough<.19){
-    c+=vec3(.018,.021,.029)*pow(sky,3.)-.041*band(h+.48,.19,.15);
+    // Clear coat. Broad strip reflections curve around the fender crown.
+    float fall=.106*smoothstep(-.68,.37,-h)+.046*band(h+.30,.12,.43);
+    float ribbon=.117*band(h-.26-.092*R.x,.036,.091)+.08*band(h-.66+.17*R.x,.109,.19);
+    float skim=.08*band(h+.36+.14*R.x,.014,.078);
+    vec3 pearl=rgb*(.729+.135*N.y+.123*l+.05*l2);
+    vec3 clear=vec3(.92,.958,1.)*(ribbon+.029*softbox+skim+.034*sky);
+    c=mix(pearl+clear-vec3(.87,.75,.66)*fall,vec3(.935,.957,.985),.27*rim);
+    c+=.053*glint+.017*smoothstep(.15,.55,N.y);
+    c-=max(c-.932,vec3(0.))*.81;
     c+=.011*grain;
    }
  }

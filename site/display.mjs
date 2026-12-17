@@ -1,6 +1,6 @@
 import * as src from './shaders.mjs'
 import {camera,clamp} from './geometry.mjs'
-import {transforms} from './scene.mjs'
+import {transforms,pedalPose} from './scene.mjs'
 export function display(canvas,mesh,img){
  const g=canvas.getContext('webgl2',{alpha:true,antialias:false,premultipliedAlpha:false,powerPreference:'high-performance'})
  if(!g)throw Error('WebGL 2 unavailable')
@@ -78,9 +78,17 @@ export function display(canvas,mesh,img){
     use(3,panel);g.texImage2D(g.TEXTURE_2D,0,g.RGBA,g.RGBA,g.UNSIGNED_BYTE,state.panel)
     panel.init=true
    }
-   g.bindFramebuffer(g.FRAMEBUFFER,low?null:fb);g.clearColor(.97,.981,.997,state.inside?0:1)
+   g.bindFramebuffer(g.FRAMEBUFFER,low?null:fb);g.clearColor(.973,.972,.965,state.inside?0:1)
    g.clear(g.COLOR_BUFFER_BIT|g.DEPTH_BUFFER_BIT)
    draw(c,visible,0,0,w,h)
+   const rect=state.pedalRect
+   if(rect&&rect.height>0){
+    const W=Math.round(rect.width*w/innerWidth),H=Math.round(rect.height*h/innerHeight)
+    const pc=camera(pedalPose(W/H),W/H)
+    const x=Math.round(w*rect.x/innerWidth),y=Math.round(h*(1-rect.bottom/innerHeight))
+    g.enable(g.SCISSOR_TEST);g.scissor(x,y,W,H);g.clear(g.DEPTH_BUFFER_BIT);g.disable(g.SCISSOR_TEST)
+    draw(pc,transforms(mesh,{e:state.e,pedal:true,pedalOnly:true}),x,y,W,H)
+   }
    if(!low){
     g.bindFramebuffer(g.FRAMEBUFFER,null);g.viewport(0,0,w,h);g.useProgram(finish.p)
     use(0,color);use(1,depth);g.uniform1i(finish.frame,0);g.uniform1i(finish.depths,1)

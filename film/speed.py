@@ -132,7 +132,7 @@ def frame(v):
  target(None);bind(6,picture[1]);GL.glGenerateMipmap(3553);GL.glTexParameteri(3553,10241,9985)
  bind(7,picture[2])
  use(grade)
- vec('angle',[v['vel']/v['fps']*v['shutter']]);vec('flash',[.271*math.exp(-((t+.26)/.22)**2)])
+ vec('angle',[v['vel']/v['fps']*v['shutter']]);vec('flash',[.071*math.exp(-(t/.184)**2)])
  screen(grade,v)
  GL.glReadPixels(0,0,w,h,6408,5121,pixels);check(GL.glGetError()==0)
  return Image.frombuffer('RGBA',(w,h),pixels,'raw','RGBA',0,-1)

@@ -1,7 +1,7 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
-import {engine,Hz,dt,lapLength,change} from '../site/dynamics.mjs'
+import {engine,Hz,dt,lapLength,change,step,ratios} from '../site/dynamics.mjs'
 import {controller} from '../site/controller.mjs'
 import {crank} from '../site/boxer.mjs'
 import {build,transforms} from '../site/scene.mjs'
@@ -152,4 +152,60 @@ test('Film manifest resolves to a fast-start MP4 and the static site depends on 
  assert.equal(movie.toString('ascii',4,8),'ftyp')
  assert.ok(movie.indexOf('moov')>0&&movie.indexOf('moov')<movie.indexOf('mdat'))
  for(const p of ['livery.png','canopy.webp','inter-400.ttf','inter-700.ttf','OFL.txt'])assert.ok(fs.statSync('site/'+p).size>500)
+})
+
+test('The cutaway follows six charges, four half-speed cams and twelve valve pairs',()=>{
+ const cut=angle=>transforms(model,{motor:true,section:true,cut:true,angle})
+ const a=cut(0),b=cut(2*Math.PI),c=cut(4*Math.PI)
+ const select=(items,attr)=>items.filter(x=>x.p[attr])
+ assert.equal(select(a,'charge').length,6)
+ assert.equal(select(a,'cam').length,4)
+ assert.equal(select(a,'valve').length,12)
+ assert.ok(!a.some(x=>x.p.outer))
+ for(const p of select(a,'cam')){
+  const matrix=items=>items.find(x=>x.p.id===p.p.id).matrix
+  near(matrix(a)[5],-matrix(b)[5])
+  matrix(a).forEach((v,i)=>near(v,matrix(c)[i]))
+ }
+ for(const p of select(a,'charge'))assert.ok(!b.some(x=>x.p.id===p.p.id))
+})
+test('Separating the case leaves the crank in place and the two inspection filters are independent',()=>{
+ const split=(explode,subset)=>transforms(model,{motor:true,section:true,explode,subset})
+ const y=(id,x)=>split(x).find(o=>o.p.id===id).matrix[13]
+ near(y('case',1)-y('case',0),.388)
+ near(y('shaft',1),y('shaft',0))
+ assert.equal(split(0,'valves').length,16)
+ assert.equal(split(0,'rotor').filter(x=>x.p.piston).length,6)
+ assert.equal(split(0,'valves').filter(x=>x.p.piston).length,0)
+})
+test('The pedal has its own moving geometry, the stand retracts and bench load affects engine speed',()=>{
+ const run=resistance=>{
+  const e=Object.assign(engine(),{run:true,resistance})
+  for(let i=0;i<720;i++)step(e,1)
+  return e
+ }
+ const e=run(.17)
+ assert.ok(e.rpm>7500&&e.rpm<9001)
+ assert.ok(run(.75).rpm<e.rpm)
+ const pedal=e=>transforms(model,{pedalOnly:true,pedal:true,e})
+ assert.equal(pedal(e).length,2)
+ const gas=e=>pedal(e).find(x=>x.p.act==='gas').matrix
+ assert.notDeepEqual(gas(engine()),gas(e))
+ assert.ok(transforms(model,{motor:true,bench:1}).some(x=>x.p.id==='stand'))
+ assert.ok(!transforms(model,{source:true,bench:0}).some(x=>x.p.id==='stand'))
+})
+test('Film telemetry and rear rig span a 90-second edit with four gears in the take',async()=>{
+ const {take,fps,cross,trackEnd,end,match}=await import('../film/timing.mjs')
+ const tr=take()
+ assert.equal(tr.length,Hz*90)
+ assert.deepEqual([fps*cross,fps*(trackEnd-cross),fps*(end-trackEnd)],[4470,750,180])
+ assert.equal(tr[46*Hz].run,false)
+ assert.ok(tr[48*Hz].run&&tr[51.9*Hz].rpm>7000)
+ assert.ok(tr[60*Hz].gear>=3&&tr[cross*Hz].speed>100)
+ near(match.az,Math.PI/2)
+ const rig=camera(match,16/9)
+ assert.ok(rig.eye[0]>2.5)
+ near(rig.eye[2],0)
+ assert.deepEqual([...new Set(tr.map(x=>x.gear))].sort(),[0,1,2,3,4])
+ assert.equal(ratios.length-1,7)
 })

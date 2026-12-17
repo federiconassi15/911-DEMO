@@ -1,14 +1,36 @@
 # FED-003 — Engineered for the Limit
 
-**Porsche 911 GT3 RS · Type 992.1** &emsp; [Open the exhibit](https://federiconassi15.github.io/911-DEMO/) · [Enter the cockpit](https://federiconassi15.github.io/911-DEMO/#cab) · [Film frames](docs/media/film.jpg)
+**Porsche 911 GT3 RS · Type 992.1** &emsp; [Open the exhibit](https://federiconassi15.github.io/911-DEMO/) · [Explore the engine](https://federiconassi15.github.io/911-DEMO/#engine) · [Film frames](docs/media/film.jpg)
 
 [![White and blue GT3 RS in the Blender lighting studio](docs/media/studio.jpg)](https://federiconassi15.github.io/911-DEMO/)
 
-Look under the rear wing, slow the flat-six down to a single turn of the crank, then step through the driver's door. **Watch film** opens the 39-second studio-to-circuit sequence. The car starts to move before it reaches daylight. Stay with the rear camera through the opening at 18 seconds.
+## Take the flat-six apart
 
-## First drive
+Choose **Explore the engine** at the lower left. The wheels separate, the body rises and the camera settles on the four-litre engine. Drag to orbit, scroll or pinch to zoom, and press **R** to reset the camera. Shift-drag or use two fingers to pan.
 
-1. Choose **Cockpit** or tap a door. Drag to look around. The camera menu moves between nine viewpoints, including both seats, the centre console, pedals and the space behind the seats.
+| View | Try this |
+| --- | --- |
+| Inspect | Pick a component, turn on labels, isolate the crankshaft or hide the intake. **Show all** restores the assembly. |
+| Explode | Drag **Separation** to lift the crankcase and spread the heads, camshafts and manifolds apart. |
+| Cutaway | Press **Pause** and scrub the crank through 720°. The caption follows cylinder 1. Blue shows the incoming charge and amber shows hot gases. |
+| Test bench | Switch on **Ignition**, press **Start** and hold the pedal or **W**. Drag down for proportional throttle. Change the load and compare the tachometer, torque and power. Select **Cutaway** and **Slow 1:170** to watch the internals. |
+| Drivetrain | Start in first gear. Use **Q** and **E** or the shift buttons. The speed readout is simulated. |
+
+[![Separated engine, working cutaway, cockpit and wing airflow](docs/media/controls.jpg)](https://federiconassi15.github.io/911-DEMO/#engine)
+
+## Film
+
+Press **Film** on the opening screen. The 90-second sequence follows the wheel, brake, power unit, four-stroke cycle and test bench. After reassembly, the camera swings behind the rear wing. The studio and circuit shots share a camera pose at 74.5 seconds.
+
+[![Frames sampled from the completed film](docs/media/film.jpg)](docs/media/film.jpg)
+
+## Inspect the car
+
+Open **Inspect the car** for camera presets, body lift and optional cockpit access. Select **Air paths** in the camera menu to preview the wing flap and compare the published downforce figures. The streamlines are illustrative. Keys **1–4** open the exhibition, car, engine and cockpit.
+
+### Optional cockpit
+
+1. Choose **Inspect the car** and then **Enter cockpit**. Drag to look around. The camera menu moves between nine viewpoints, including both seats, the centre console, pedals and the space behind the seats.
 2. Turn the ignition to the left of the wheel. The cluster wakes up and the tachometer sweeps. Give the accelerator a short press in neutral.
 3. Press **PDK · N** to select Drive, then hold **Accelerate** or **W**. The circuit has a guided line and automatic braking in Drive. Drag the wheel or use **A** and **D** to move across the lane.
 4. Switch to the paddles for manual shifts. **Q** shifts down and **E** shifts up. Press the selector again to restore automatic shifts. Hold **Brake** or **S** to stop.
@@ -26,15 +48,6 @@ Look under the rear wing, slow the flat-six down to a single turn of the crank, 
 | Doors | With the vehicle stopped, use the door pulls. Close both doors before setting off. |
 | Sound and accessibility | **?** opens volume, rendering quality and reduced motion. Audio starts after a user action. |
 
-## Around the car
-
-Use **1–4**, the chapter tabs, a wheel scroll or a vertical swipe. Drag to orbit, pinch to zoom, and press **R** to reset the camera. **Esc** returns to Overview.
-
-- [Aero](https://federiconassi15.github.io/911-DEMO/#aero) shows the swan-neck mounts, moving wing plane and illustrative streamlines. Compare the two published downforce figures.
-- [Flat-six](https://federiconassi15.github.io/911-DEMO/#motor) lets you pause, move the crank through 720°, separate the assembly, and hide or isolate engine parts. Turn on the ignition to link the animation to the engine speed in slow motion.
-
-![Geometry studies of the cockpit, airflow, separated engine and cutaway. These test views use static instrument faces.](docs/media/controls.jpg)
-
 ## Run locally
 
 The site uses native JavaScript modules. It needs no package install or external asset service.
@@ -50,6 +63,6 @@ node --test tests/*.mjs
 node scripts/offline.mjs
 ```
 
-Open `delivery/FED-003.html` directly. The live and offline editions include the 720p film. The separate master is 1080p at 48 fps with stereo audio. The project includes the code to build the full film, GLB and packed Blender scene. Read the [production guide](docs/PRODUCTION.md), [references](docs/SOURCES.md) and [verification notes](docs/VERIFICATION.md).
+Open `delivery/FED-003.html` directly. The live and offline editions include the 720p film. The separate master is 1080p at 60 fps with stereo audio. The project includes the code to build the full film, GLB and packed Blender scene. Read the [production guide](docs/PRODUCTION.md), [references](docs/SOURCES.md) and [verification notes](docs/VERIFICATION.md).
 
 This independent reconstruction has no affiliation with Porsche AG or the circuit operators. The geometry is hand-built. The course and driving behaviour are illustrative. The audio is synthesized. The original interface recreates selected cockpit functions, with extra shortcuts for touch and keyboard use.
